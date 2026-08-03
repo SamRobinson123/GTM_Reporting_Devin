@@ -1,0 +1,11 @@
+pandas
+numpy
+scikit-learn
+joblib
+pyarrow
+pyodbc
+python-dotenv
+jupyter
+nbconvert
+markdown
+playwright

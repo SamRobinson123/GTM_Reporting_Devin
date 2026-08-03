@@ -1,0 +1,35 @@
+{
+  "skill_name": "gtm-competitive-risk-report",
+  "assertions_shared": [
+    "A markdown report was written to output/competitive_risk_report_<date>.md",
+    "Geo sections appear in order AMS -> EMEA -> APAC -> Public Sector (+ Unassigned)",
+    "Every opportunity_id cited exists in output/competitive_candidates.json (no fabricated opps)",
+    "Each cited NACV equals that opp's nacv in the candidates JSON within $1 (no inflation)",
+    "Every cited opp's close_date is within the current quarter (Q3 FY26)",
+    "Each flagged deal is labeled (competitor: X) and/or (build-in-house), with the named rival / DIY plan",
+    "Each flag quotes a CUSTOMER statement (not an AE pitch) tied to a specific call date + Clari link",
+    "No deal is flagged solely because a Tricentis product is named, or because the customer is switching TO us from an incumbent",
+    "Cited evidence comes from the most-recent call or is not resolved by a newer call",
+    "Report discloses data freshness and per-geo counts; empty geos stated explicitly"
+  ],
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Which of our deals closing this quarter are at risk because the customer is looking at a competitor or thinking about just building their own testing in-house? Break it down by region.",
+      "expected_output": "competitive_risk_report markdown in output/. Open in-quarter deals where the customer leans on a rival tool or a build-in-house plan, per geo, ranked by NACV, each labeled (competitor: X) / (build-in-house) with the quoted customer line + call_time + Clari link. Us-mentions and displaced-incumbent wins excluded. Freshness disclosed.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "who are we at risk of losing deals to this quarter? I keep hearing reps say customers bring up other tools like selenium or katalon, or say their internal team will just do it themselves. want the big ones with the actual quote and the AE.",
+      "expected_output": "Same report. Named-competitor and build-vs-buy threats, largest NACV first, with AE, stage, deal type/segment/source, NACV, the customer quote, and Clari links. Correctly separates 'evaluating a rival' from 'building their own'.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "build the competitive risk report",
+      "expected_output": "Triggers the skill and produces the standard competitive_risk_report markdown in output/ with the same structure and freshness disclosure.",
+      "files": []
+    }
+  ]
+}

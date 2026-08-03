@@ -1,0 +1,13 @@
+### commit
+75ac536 docs(skills): publish reports via publish_report + add Slack DM delivery step
+
+### competitive: publisher + 5b anchors
+115:### 4. Assemble the report → publish via `publish_report` (`output/reports/competitive/latest/competitive_risk.md` + `.pdf`)
+122:    publish_report("competitive", "competitive_risk", markdown_text)
+220:### 5b. Deliver to Slack (owner's DM)
+
+### slip: publisher + 5b anchors
+171:### 4. Assemble BOTH reports → publish via `publish_report` (`output/reports/slip/latest/slip_strict.md` + `slip_broad.md`, each with `.pdf`)
+178:    publish_report("slip", "slip_strict", strict_markdown)
+179:    publish_report("slip", "slip_broad",  broad_markdown)
+250:### 5b. Deliver to Slack (owner's DM)

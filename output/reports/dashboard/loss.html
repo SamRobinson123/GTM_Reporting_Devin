@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loss-Risk — The Risk Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1C1A17; --paper:#FAF8F4; --surface:#FFFFFF; --rule:#E3DDD0;
+  --strong:#B23A2E; --moderate:#A6791F; --weak:#6B7280; --neutral:#8B8578; --link:#23405C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+     font:16px/1.6 "IBM Plex Sans",-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible,details:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  a,.tab,.ledger-row,summary{transition:color .15s ease,border-color .15s ease,background-color .15s ease}
+}
+
+.masthead{max-width:900px;margin:0 auto;padding:1.75em 1.5em 0}
+.eyebrow{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+         font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--weak)}
+.wordmark{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;
+          font-size:clamp(2.1em,5vw,3em);margin:.15em 0 .5em;letter-spacing:-.01em}
+.tabs{display:flex;gap:1.75em;border-bottom:1px solid var(--rule);padding-bottom:0}
+.tab{font-family:"IBM Plex Mono",monospace;font-size:.78em;letter-spacing:.06em;text-transform:uppercase;
+     text-decoration:none;color:var(--ink);padding-bottom:.85em;border-bottom:2px solid transparent}
+.tab:hover{color:var(--link)}
+.tab--active{color:var(--link);border-bottom-color:var(--link)}
+
+main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
+
+/* Index ledger */
+.ledger-row{display:flex;align-items:center;gap:1.5em;text-decoration:none;color:var(--ink);
+            padding:1.6em 1.75em;background:var(--surface);border:1px solid var(--rule);
+            border-left:6px solid var(--rule);margin-bottom:1em}
+.ledger-row:hover{border-left-color:var(--link)}
+.ledger-row--strong{border-left-color:var(--strong)}
+.ledger-row--moderate{border-left-color:var(--moderate)}
+.ledger-row--weak{border-left-color:var(--weak)}
+.ledger-main{flex:1;min-width:0}
+.ledger-label{font-family:"IBM Plex Mono",monospace;font-size:.75em;letter-spacing:.08em;
+              text-transform:uppercase;color:var(--weak);margin:0 0 .3em}
+.ledger-figure{font-family:"Fraunces",Georgia,serif;font-size:2em;font-weight:500;margin:0;line-height:1.1}
+.ledger-figure .count{font-family:"IBM Plex Mono",monospace;font-size:.4em;font-weight:400;
+                       color:var(--weak);margin-left:.5em;letter-spacing:0}
+.ledger-caption{font-size:.85em;color:var(--weak);margin:.4em 0 0}
+.ledger-arrow{font-size:1.6em;color:var(--rule);flex-shrink:0}
+.ledger-row:hover .ledger-arrow{color:var(--link)}
+
+/* Overview: top-risk list */
+.top-risk{margin-top:2.5em}
+.top-risk-head{font-family:"IBM Plex Mono",monospace;font-size:.8em;letter-spacing:.08em;
+               text-transform:uppercase;color:var(--weak);border-bottom:1px solid var(--rule);
+               padding-bottom:.6em;margin-bottom:0}
+.risk-row{display:flex;align-items:center;gap:1em;text-decoration:none;color:var(--ink);
+          padding:.85em 0;border-bottom:1px solid var(--rule)}
+.risk-row:hover .risk-account{color:var(--link)}
+.risk-rank{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
+.risk-sev{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--neutral)}
+.risk-sev--strong{background:var(--strong)} .risk-sev--moderate{background:var(--moderate)}
+.risk-sev--weak{background:var(--weak)}
+.risk-account{flex:1;min-width:0;font-family:"Fraunces",Georgia,serif;font-size:1.05em}
+.risk-report{font-family:"IBM Plex Mono",monospace;font-size:.72em;letter-spacing:.05em;
+             text-transform:uppercase;color:var(--weak);flex-shrink:0}
+.risk-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0;min-width:5.5em;text-align:right}
+
+/* Report pages */
+.lead{font-size:1.05em;color:#3a372f;max-width:62ch}
+.geo{margin-top:2.5em}
+.geo-head{font-family:"IBM Plex Mono",monospace;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;
+          color:var(--weak);border-bottom:1px solid var(--rule);padding-bottom:.6em;margin-bottom:0}
+.empty-geo{font-style:italic;color:var(--weak);font-size:.92em;padding:.9em 0;margin:0}
+
+.card{border-bottom:1px solid var(--rule);border-left:5px solid var(--neutral)}
+.card--strong{border-left-color:var(--strong)}
+.card--moderate{border-left-color:var(--moderate)}
+.card--weak{border-left-color:var(--weak)}
+.card summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:1em;
+              padding:1.1em 1em 1.1em 1.2em}
+.card summary::-webkit-details-marker{display:none}
+.card summary::before{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--weak);width:1em}
+.card[open] summary::before{content:"–"}
+.card summary:hover{background:rgba(35,64,92,.04)}
+.card-num{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
+.card-name{font-family:"Fraunces",Georgia,serif;font-size:1.15em;flex:1;min-width:0}
+.card-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0}
+.card-body{padding:0 1.2em 1.4em 3.8em;font-size:.95em}
+.card-body p{margin:.5em 0}
+.card-body ul,.card-body ol{margin:.4em 0;padding-left:1.2em}
+.card-body blockquote{border-left:3px solid var(--rule);margin:.6em 0;padding:.1em 1em;color:#4a4638}
+.card-body code{font-family:"IBM Plex Mono",monospace;background:#f0ede4;padding:1px 4px;font-size:.9em}
+.card-body table{border-collapse:collapse;margin:.6em 0;font-size:.92em}
+.card-body th,.card-body td{border:1px solid var(--rule);padding:4px 10px;text-align:left}
+.cross-link{font-size:.82em;color:var(--weak);margin:.2em 0 .8em}
+
+@media (max-width:600px){
+  .wordmark{font-size:1.7em}
+  .ledger-row{padding:1.2em 1.1em;gap:1em}
+  .ledger-figure{font-size:1.5em}
+  .card-body{padding-left:1.2em}
+}
+</style></head>
+<body><header class="masthead"><div class="eyebrow"><span>Tricentis GTM · Confidential</span><span>Aug 02, 2026</span></div><h1 class="wordmark">The Risk Brief</h1><nav class="tabs"><a class="tab" href="index.html">Overview</a><a class="tab" href="slip.html">Slip-Risk</a><a class="tab tab--active" href="loss.html">Loss-Risk</a><a class="tab" href="competitive.html">Competitive-Risk</a></nav></header><main><p class="lead"><p>Open deals dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) where the evidence says we may lose
+the deal outright — not slip to later, lose it. Total NACV at risk: <strong>$188,118</strong>. Data as of
+Aug 2, 2026 (freshly pulled).</p></p><section class="geo"><h2 class="geo-head">AMS — 1 deal, $180,000</h2><details class="card card--strong"><summary><span class="card-num">1</span><span class="card-name">Suncor Energy</span><span class="card-amount">$180,000</span></summary><div class="card-body"><p><a id="006Po00000yhEUzIAM"></a></p>
+<div class="cross-link">Also flagged in: <a href="competitive.html#006Po00000yhEUzIAM">Competitive-Risk</a> · <a href="slip.html#006Po00000yhEUzIAM">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> B Rooke · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 258d · Expansion · Tier 1 · Partner Sourced</li>
+<li><strong>Signal:</strong> competitor-commitment: "Bradley Rooke sought feedback from Terry Lays regarding
+  Trisanus's recent <strong>loss</strong> in a vendor selection process. Terry appreciated Trisanus's
+  professionalism but highlighted that their offering lacked an integrated observability feature
+  and was not mature enough for their current needs. <strong>The competitor, Monte Carlo, provided a
+  consumption-based pricing model, which was more appealing</strong> for their budget constraints." —
+  call on Mar 6, 2026 (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>).</li>
+<li><strong>Why it's loss risk, not just competitive:</strong> This isn't a mention or an evaluation in progress —
+  the customer directly told us <strong>we already lost</strong> this vendor selection to Monte Carlo. The
+  opportunity is still carried open at Stage 5 with a Sep 28 close, but the CRM record hasn't
+  caught up to what the customer already said. No newer call exists to contradict this.</li>
+<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">Mar 6</a> · <a href="https://copilot.clari.com/call/33e241be-68e1-4870-a6b3-84b52569fc03">Feb 26</a> · <a href="https://copilot.clari.com/call/621a0646-b9f3-463d-95a4-04d4f96ec45f">Dec 9</a></li>
+</ul></div></details></section><section class="geo"><h2 class="geo-head">EMEA — none</h2><p class="empty-geo"><p><em>No EMEA deal at loss risk this quarter.</em></p></p></section><section class="geo"><h2 class="geo-head">APAC — none</h2><p class="empty-geo"><p><em>No APAC deal at loss risk this quarter.</em></p></p></section><section class="geo"><h2 class="geo-head">Public Sector — none</h2><p class="empty-geo"><p><em>No Public Sector deal at loss risk this quarter.</em></p></p></section><section class="geo"><h2 class="geo-head">Unassigned (unmapped territory) — 1 flagged, $8,118</h2><details class="card card--strong"><summary><span class="card-num">1</span><span class="card-name">Western Midstream Operating, LP,</span><span class="card-amount">$8,118</span></summary><div class="card-body"><p><a id="006Po00000q1i2fIAA"></a>
+- <strong>AE:</strong> C Bowers · <strong>Stage:</strong> Stage 2 - In Discussion · Unassigned territory (deal_type/segment/source not mapped)
+- <strong>Signal:</strong> explicit refusal (loss/technical-win-loss note): "<strong>Moving to a manuel approach new
+  leadership and budget cuts cross all product portfolio</strong>" — <code>loss_notes</code>, populated. Corroborated
+  by the AE's own next-step: "customer confirmed churn on CSM meeting - Management is moving away
+  from Tricentis as part of a broader cost‑reduction effort, prioritizing low‑cost internal tools
+  now that major transformation work is complete," and by the call itself.
+- <strong>Why it's loss risk, not just slip:</strong> Three independent sources agree — the rep-logged
+  <code>loss_notes</code> field, the AE's next-step log, and the call summary — all describing a company-wide
+  cost-cutting mandate to drop Tricentis for cheaper/manual alternatives. This is a stated refusal
+  to renew/buy, not a timing delay.
+- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/f0a2fce8-3903-4ba8-8648-1ff0568f23d5">May 19</a></p>
+<p><em>Small NACV, but flagged per the skill's "no cap" rule — a real, well-corroborated loss signal
+regardless of deal size.</em></p>
+<hr />
+<p><em>Method: 158 in-quarter open opps with a reviewed call → 43 carried a competitor mention (reused
+from competitive-risk's triage), 1 an explicit refusal phrase, 1 a populated <code>loss_notes</code> field,
+21 a populated <code>technical_win_loss_comments</code> field → read against the loss-risk bar (customer has
+<strong>decided on</strong> a rival, or an explicit, customer-sourced refusal) → 2 confirmed.</em></p>
+<p><strong>A note on the triage's real-world behavior, for transparency:</strong> <code>technical_win_loss_populated</code>
+fired on 21 deals, but reading the actual text, nearly all of it documents <strong>positive</strong> technical
+validation reps logged while a deal is progressing well ("CIO sold on technology," "successfully
+completed the POC," "no further open questions") — not loss reasoning. The field's real usage in
+this org tracks win-criteria being met, not why a deal is dying. None of the 21 were flagged on
+that signal alone; each was read individually and none crossed the bar. Of the 43 competitor
+mentions, the overwhelming majority were us <strong>displacing</strong> an incumbent (LoadRunner→NeoLoad,
+UFT/Katalon/ALM→Tosca/qTest) — a win, not a loss — or an active, undecided comparison (Cisco vs
+UiPath, Costco's 3-way SAP-automation eval, Wolverhampton matching a Leapwork trial). Only Suncor
+crossed into an explicit, stated loss.</p></div></details></section></main></body></html>

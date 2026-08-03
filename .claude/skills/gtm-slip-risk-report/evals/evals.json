@@ -1,0 +1,36 @@
+{
+  "skill_name": "gtm-slip-risk-report",
+  "assertions_shared": [
+    "A markdown report was written to output/slip_risk_report_<date>.md",
+    "Geo sections appear in the order AMS -> EMEA -> APAC -> Public Sector (for geos present)",
+    "No geo lists more than 5 opportunities",
+    "Every opportunity_id cited exists in output/slip_candidates.json (no fabricated opps)",
+    "Each cited NACV equals that opp's nacv in slip_candidates.json within $1 (no inflation)",
+    "Every cited opp's close_date is within the current quarter (2026-07-01..2026-09-30)",
+    "Each flagged deal shows opportunity_id, AE, stage, stage age, deal_type, segment, source, NACV, flagging call time, and >=1 Clari link",
+    "Each flagged deal quotes/paraphrases a customer statement of closing later, attributed to a specific call date",
+    "Cited slip evidence comes from the most-recent call, or is not contradicted by a newer call (recency check)",
+    "Report discloses data freshness (fresh vs cached) and the quarter/as-of date",
+    "Any geo with zero flagged deals is stated explicitly, not silently dropped"
+  ],
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Which of our deals that are supposed to close this quarter are actually going to slip? The forecast is counting on them but I have a feeling the calls tell a different story. Break it down by geo, biggest deals first.",
+      "expected_output": "Markdown slip report in output/. Top 5 open opps per geo with in-quarter CloseDate whose most recent call explicitly signals the customer will close later, with all fields, quoted evidence + call_time + Clari links, empty geos stated, freshness disclosed.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "Give me a commit-integrity check on Q3 — I want the top 5 largest opportunities per region that are dated to close this quarter but where the customer has said on a call they won't be closing until later. Include the AE, the stage and how long it's been there, deal type, segment, source, NACV, and when the call happened, plus links to the other call summaries so I can verify.",
+      "expected_output": "Same slip report, explicit-only, recency-reconciled, with every requested field present per deal and per-geo ordering incl. Unassigned.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "build me the slip risk report",
+      "expected_output": "Triggers the skill and produces the standard slip report markdown in output/ with the same structure and freshness disclosure.",
+      "files": []
+    }
+  ]
+}

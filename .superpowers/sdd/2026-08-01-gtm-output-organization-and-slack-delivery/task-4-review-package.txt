@@ -1,0 +1,31 @@
+### commits (33c3f89..HEAD)
+806c30d fix: carve output/reports out of gitignore blanket so reports stay tracked
+79fae4a chore: gitignore output/data (machine artifacts)
+
+### diff
+diff --git a/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/.gitignore b/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/.gitignore
+new file mode 100644
+index 0000000..60a4439
+--- /dev/null
++++ b/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/.gitignore	
+@@ -0,0 +1,9 @@
++.env
++data/
++output/*
++!output/reports/
++models/
++*.pkl
++__pycache__/
++.ipynb_checkpoints/
++.remember/
+
+### final .gitignore (working tree)
+     1	.env
+     2	data/
+     3	output/*
+     4	!output/reports/
+     5	models/
+     6	*.pkl
+     7	__pycache__/
+     8	.ipynb_checkpoints/
+     9	.remember/

@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GTM Intelligence · Tricentis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background:    #ffffff;
+    --surface:       #ffffff;
+    --surface-2:     #f8fafc;
+    --foreground:    #0f172a;
+    --ink-2:         #334155;
+    --ink-3:         #64748b;
+    --ink-4:         #94a3b8;
+    --primary:       #1e5fbf;
+    --primary-foreground: #ffffff;
+    --primary-soft:  #eaf2fd;
+    --muted:         #f1f5f9;
+    --border:        #e2e8f0;
+    --border-strong: #cbd5e1;
+    --good:          #047857;
+    --good-soft:     #ecfdf5;
+    --good-band:     rgba(4, 120, 87, 0.16);
+    --warn:          #b45309;
+    --warn-soft:     #fffbeb;
+    --bad:           #b91c1c;
+    --bad-soft:      #fee2e2;
+    --bad-band:      rgba(185, 28, 28, 0.14);
+    --cur-line:      #1e5fbf;
+    --cur-area:      rgba(30, 95, 191, 0.10);
+    --need-line:     #b45309;
+    --radius:        0.625rem;
+    --radius-sm:     0.375rem;
+    --shadow-card:   0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+    --shadow-pop:    0 8px 24px -4px rgb(15 23 42 / 0.10), 0 2px 6px -1px rgb(15 23 42 / 0.06);
+    --sans:          'Geist', ui-sans-serif, system-ui, sans-serif;
+    --mono:          'Geist Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--background); color: var(--foreground); }
+  body { font-family: var(--sans); font-weight: 400; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  .shell { max-width: 1280px; margin: 0 auto; padding: 0 32px 72px; }
+
+  /* ─── TOPBAR ────────────────────────────────────────────────────────── */
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--background); border-bottom: 1px solid var(--border); padding: 14px 32px; margin: 0 -32px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar .brand { display: flex; align-items: center; gap: 12px; }
+  .topbar .brand .logo { width: 28px; height: 28px; flex: 0 0 auto; }
+  .topbar .brand .logo img { width: 28px; height: 28px; display: block; }
+  .topbar .brand .name { font-size: 15px; font-weight: 600; color: var(--foreground); letter-spacing: -0.005em; }
+  .topbar .brand .product { display: block; font-size: 11px; color: var(--ink-3); font-weight: 400; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .topbar-right .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); font-weight: 500; }
+  .topbar-right .pill .dot { width: 6px; height: 6px; background: var(--good); border-radius: 999px; }
+
+  /* ─── PAGE NAV ──────────────────────────────────────────────────────── */
+  .page-nav { display: inline-flex; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); margin: 20px 0; }
+  .page-nav button { appearance: none; border: none; background: transparent; color: var(--ink-3); font-family: var(--sans); font-size: 13px; font-weight: 500; padding: 8px 16px; cursor: pointer; border-radius: var(--radius-sm); transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; letter-spacing: -0.005em; display: inline-flex; align-items: center; gap: 9px; }
+  .page-nav button:hover { color: var(--primary); }
+  .page-nav button[data-active="true"] { background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-card); }
+  .page-nav button .num { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; color: var(--ink-4); padding: 2px 6px; background: var(--muted); border-radius: 3px; }
+  .page-nav button[data-active="true"] .num { color: var(--primary); background: var(--primary-soft); }
+
+  .page { display: none; }
+  .page.is-active { display: block; }
+
+  /* In-page sub-tabs (Call Sentiment: Overview / Browse) — lighter weight than the
+     top page nav so the two levels read as a hierarchy, not two peer nav bars. */
+  .subnav { margin: 0 0 20px; }
+  .subnav button .num { display: none; }
+  .se-panel { display: none; }
+  .se-panel.is-active { display: block; }
+
+  /* ─── FILTER BAR ────────────────────────────────────────────────────── */
+  .filter-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 6px 10px; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .filter-group { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 12px; }
+  .filter-group + .filter-group { border-left: 1px solid var(--border); }
+  .filter-group .label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); margin-right: 2px; }
+  .filter-group .pills { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .pill-btn { appearance: none; border: 1px solid transparent; background: transparent; color: var(--ink-3); font-family: var(--sans); font-size: 12.5px; font-weight: 500; padding: 5px 10px; cursor: pointer; border-radius: var(--radius-sm); transition: all 0.12s ease; min-height: 28px; }
+  .pill-btn:hover:not([data-disabled="true"]) { color: var(--primary); background: var(--primary-soft); }
+  .pill-btn[data-active="true"] { background: var(--primary); color: var(--primary-foreground); }
+  .pill-btn[data-disabled="true"] { color: var(--ink-4); opacity: 0.45; cursor: not-allowed; }
+  .filter-group input[type=range] { width: 140px; }
+  .filter-group select {
+    font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 5px 26px 5px 8px; background: var(--surface);
+    appearance: none; -webkit-appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 6px center; background-size: 16px;
+  }
+  .filter-group select:disabled { color: var(--ink-4); cursor: not-allowed; opacity: 0.6; }
+  .filter-group input[type=text] {
+    font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 5px 10px; background: var(--surface); width: 240px;
+  }
+  .filter-group input[type=text]:focus { outline: none; border-color: var(--primary); }
+
+  /* ─── KPI STRIP ─────────────────────────────────────────────────────── */
+  .kpi-strip { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); margin-bottom: 16px; overflow: hidden; }
+  .kpi-strip .kpi-meta { padding: 10px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); }
+  .kpi-strip .kpi-meta .now { color: var(--primary); }
+  .kpi-strip .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); }
+  .kpi-strip .kpi-row-3 { grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
+  .kpi-card { background: var(--surface); padding: 22px 26px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .kpi-card .k { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+  .kpi-card .v-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .kpi-card .v { font-family: var(--mono); font-size: 34px; font-weight: 500; line-height: 1; color: var(--foreground); letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+  .kpi-card .v .unit { font-size: 16px; color: var(--ink-3); font-weight: 400; margin-left: 2px; }
+  .kpi-card.is-primary .v { color: var(--primary); }
+  .kpi-card .delta { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; line-height: 1.4; }
+  .kpi-card .delta.pos  { color: var(--good); background: var(--good-soft); }
+  .kpi-card .delta.neg  { color: var(--bad);  background: var(--bad-soft); }
+  .kpi-card .delta.zero { color: var(--ink-3); background: var(--muted); }
+  .kpi-card .sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-4); letter-spacing: 0.02em; }
+
+  /* ─── CHART CARD ────────────────────────────────────────────────────── */
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 24px 28px; margin-bottom: 16px; }
+  .chart-card .head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 6px; flex-wrap: wrap; }
+  .chart-card .head .num { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); padding: 2px 8px; background: var(--primary-soft); border-radius: var(--radius-sm); }
+  .chart-card h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--foreground); letter-spacing: -0.005em; }
+  .chart-card .head .takeaway { margin-left: auto; font-size: 12.5px; color: var(--ink-3); text-align: right; }
+  .chart-card .legend { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin: 6px 0 10px; }
+  .chart-card .legend .key { display: inline-flex; align-items: center; gap: 8px; }
+  .chart-card .legend .swatch { width: 18px; height: 2px; }
+  .chart-card .legend .swatch.dashed { background: repeating-linear-gradient(90deg, currentColor 0, currentColor 4px, transparent 4px, transparent 8px); }
+  .chart-card .legend .swatch.area { height: 10px; border-radius: 2px; }
+  .chart-card svg.chart { width: 100%; height: 280px; display: block; }
+  .grid-line { stroke: var(--border); stroke-width: 1; opacity: 0.6; }
+  .axis-line { stroke: var(--border-strong); stroke-width: 1; }
+  .axis-label { font-family: var(--mono); font-size: 10px; fill: var(--ink-3); }
+  .gap-good { fill: var(--good-band); }
+  .gap-bad  { fill: var(--bad-band); }
+  .cur-area { fill: var(--cur-area); }
+  .actual-line { fill: none; stroke: var(--cur-line); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+  .need-line-svg { fill: none; stroke: var(--need-line); stroke-width: 2; stroke-dasharray: 6 4; }
+  .actual-dot { fill: var(--cur-line); stroke: var(--surface); stroke-width: 1.5; }
+  .empty-state { color: var(--ink-3); padding: 40px; text-align: center; font-family: var(--sans); font-size: 13px; }
+
+  /* ─── TABLE CARD ────────────────────────────────────────────────────── */
+  .tbl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 24px 28px; margin-top: 16px; margin-bottom: 16px; }
+  .tbl-card .head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tbl-card .head .num { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); padding: 2px 8px; background: var(--primary-soft); border-radius: var(--radius-sm); }
+  .tbl-card h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--foreground); letter-spacing: -0.005em; }
+  .tbl-card .head .ctx { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .week-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 6px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); flex-wrap: wrap; }
+  .week-filter .label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); margin-right: 4px; }
+  .week-filter .week-pill { appearance: none; border: 1px solid transparent; background: transparent; color: var(--ink-3); font-family: var(--mono); font-size: 11.5px; font-weight: 500; padding: 4px 9px; cursor: pointer; border-radius: 4px; min-width: 28px; min-height: 26px; transition: all 0.12s ease; }
+  .week-filter .week-pill:hover { color: var(--primary); background: var(--primary-soft); }
+  .week-filter .week-pill[data-active="true"] { background: var(--primary); color: var(--primary-foreground); }
+
+  table.detail { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  table.detail thead th { font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); background: var(--surface-2); cursor: pointer; user-select: none; }
+  table.detail thead th:first-child, table.detail thead th:nth-child(2) { text-align: left; }
+  table.detail tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; color: var(--foreground); font-variant-numeric: tabular-nums; vertical-align: middle; }
+  table.detail tbody td:first-child { text-align: left; font-family: var(--sans); font-weight: 600; color: var(--foreground); font-size: 13px; }
+  table.detail tbody td:nth-child(2) { text-align: left; font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+  table.detail tbody tr.geo-row-first td:first-child { padding-top: 14px; }
+  table.detail tbody tr.geo-row-last td { border-bottom: 1px solid var(--border-strong); }
+  table.detail tbody tr:hover td { background: var(--primary-soft); cursor: pointer; }
+  table.detail .cov-ok  { color: var(--good); font-weight: 600; }
+  table.detail .cov-bad { color: var(--bad);  font-weight: 600; }
+  table.detail .cov-neu { color: var(--ink-3); }
+  table.detail .wow-pos { color: var(--good); }
+  table.detail .wow-neg { color: var(--bad); }
+  table.detail tr.totals td { background: var(--surface-2); font-weight: 600; border-top: 2px solid var(--border-strong); }
+
+  /* ─── EXPANDABLE GEO / REGION / TERRITORY TREE ROWS ─────────────────── */
+  .row-chev { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: 7px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2); font-size: 9px; line-height: 1; transition: transform 120ms ease, background 120ms ease, border-color 120ms ease; vertical-align: -3px; }
+  tr.row-geo .row-chev { width: 18px; height: 18px; font-size: 10px; }
+  tr.is-collapsed .row-chev { transform: rotate(-90deg); }
+  tr.row-geo, tr.row-region { cursor: pointer; user-select: none; }
+  tr.row-geo:hover .row-chev, tr.row-region:hover .row-chev { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  tr.row-geo td { background: var(--surface-2); border-top: 1px solid var(--border-strong); font-weight: 600; }
+  tr.row-region td:first-child { padding-left: 34px; color: var(--ink-2); font-weight: 500; }
+  tr.row-territory td:first-child { padding-left: 60px; color: var(--ink-3); font-weight: 400; font-size: 12.5px; }
+  tr.row-territory td { background: #fcfcfd; }
+  /* Only at-risk territory rows (.se-drill) are clickable; the shared row:hover pointer
+     (see table.detail tbody tr:hover) is neutralized for the rest so it reads honestly. */
+  tr.row-territory:not(.se-drill):hover td { background: #fcfcfd; cursor: default; }
+  tr.row-territory.se-drill td:first-child { color: var(--primary); }
+  .row-meta { color: var(--ink-4); font-weight: 400; font-size: 11px; margin-left: 8px; }
+  .sort-arrow { color: var(--primary); margin-left: 4px; }
+  .truncate-note { font-family: var(--mono); font-size: 11px; color: var(--ink-4); margin-top: 8px; margin-bottom: 12px; }
+
+  /* ─── PIPE CREATE HEATMAP ───────────────────────────────────────────── */
+  td.heat { text-align: center; padding: 9px 4px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .heat-wrap { overflow-x: auto; }
+
+  /* ─── SIGNAL DOTS / BADGES ──────────────────────────────────────────── */
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+  .dot-bad  { background: var(--bad); }
+  .dot-warn { background: var(--warn); }
+  .dot-good { background: var(--good); }
+  .risk-badge { background: var(--bad-soft); color: var(--bad); border: 1px solid #fecaca; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; margin-left: 4px; }
+  .call-badge { background: var(--primary-soft); color: var(--primary); font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; margin-left: 4px; font-family: var(--sans); }
+
+  /* ─── SENTIMENT BAR TRACKS ──────────────────────────────────────────── */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-row .bar-label { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; min-width: 150px; }
+  .bar-row .bar-track { flex: 1; background: var(--surface-2); border-radius: 3px; height: 18px; position: relative; overflow: hidden; }
+  .bar-row .bar-fill { height: 18px; border-radius: 3px; opacity: 0.7; }
+  .bar-row .bar-value { position: absolute; right: 8px; top: 0; height: 18px; display: flex; align-items: center; font-weight: 500; font-size: 11px; }
+  .bar-row .bar-count { color: var(--ink-4); font-family: var(--mono); font-size: 10px; min-width: 28px; }
+
+  /* ─── DETAIL DRAWER ─────────────────────────────────────────────────── */
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.25); display: none; z-index: 40; }
+  .drawer-overlay.open { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 100vw; background: var(--surface); box-shadow: var(--shadow-pop); z-index: 50; transform: translateX(100%); transition: transform 0.2s ease; overflow-y: auto; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header { position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; z-index: 2; }
+  .drawer-close { position: absolute; top: 1rem; right: 1.25rem; background: none; border: none; cursor: pointer; font-size: 18px; line-height: 1; color: var(--ink-3); padding: 4px; font-family: var(--sans); }
+  .drawer-back { background: none; border: none; cursor: pointer; font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: var(--primary); padding: 0; margin-bottom: 8px; }
+  .drawer-title { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--foreground); margin: 0 28px 4px 0; }
+  .drawer-sub { font-family: var(--sans); font-size: 12px; color: var(--ink-3); }
+  .drawer-section { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .drawer-section:last-child { border-bottom: none; }
+  .drawer-section h4 { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-4); margin: 0 0 12px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem 1rem; }
+  .meta-item .meta-label { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-4); margin-bottom: 3px; }
+  .meta-item .meta-value { font-family: var(--sans); font-size: 14px; color: var(--foreground); }
+  .signal-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .signal-row:last-child { border-bottom: none; }
+  .signal-icon { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .signal-label { font-family: var(--sans); font-size: 13px; color: var(--foreground); flex: 1; }
+  .flagged-badge { font-family: var(--sans); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .flagged-badge.bad  { background: var(--bad-soft);  color: var(--bad); }
+  .flagged-badge.good { background: var(--good-soft); color: var(--good); }
+  .call-summary { font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 8px; }
+  .call-summary:last-child { margin-bottom: 0; }
+  .call-summary .call-idx { display: block; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 4px; }
+  .call-summary mark.hl-risk { background: var(--bad-soft);  color: var(--bad);  padding: 0 2px; border-radius: 2px; font-weight: 600; }
+  .call-summary mark.hl-win  { background: var(--good-soft); color: var(--good); padding: 0 2px; border-radius: 2px; font-weight: 600; }
+  .hl-legend { display: flex; gap: 10px; margin-bottom: 10px; }
+  .hl-legend mark { font-family: var(--mono); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 3px; }
+  .hl-legend mark.hl-risk { background: var(--bad-soft);  color: var(--bad); }
+  .hl-legend mark.hl-win  { background: var(--good-soft); color: var(--good); }
+  mark { background: var(--warn-soft); color: var(--foreground); padding: 0 1px; border-radius: 2px; }
+
+  /* ─── CALL SUMMARY BROWSE LIST (Call Sentiment tab) ────────────────────── */
+  .snippet-cell { text-align: left !important; font-family: var(--sans) !important; font-size: 12px !important; color: var(--ink-2); white-space: normal !important; line-height: 1.45; max-width: 340px; }
+  .summary-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+
+  /* ─── TEAM DRAWER OPPORTUNITY LIST ──────────────────────────────────── */
+  .team-opp-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .team-opp-row:last-child { border-bottom: none; }
+  .team-opp-row:hover { background: var(--primary-soft); margin: 0 -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+  .team-opp-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .team-opp-id { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--foreground); }
+  .team-opp-sub { font-family: var(--sans); font-size: 11.5px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+  .team-opp-metrics { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+  .team-opp-wp { font-family: var(--mono); font-size: 12.5px; font-weight: 600; min-width: 42px; text-align: right; }
+  .team-opp-exp { font-family: var(--mono); font-size: 12.5px; color: var(--foreground); min-width: 84px; text-align: right; }
+
+  .caption { font-family: var(--sans); font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><img src="assets/tricentis-logo.png" alt="Tricentis" /></span>
+      <div>
+        <div class="name">GTM Intelligence</div>
+        <div class="product">Tricentis · Deal Scoring &amp; Pipeline</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill"><span class="dot"></span>As of <span id="as-of">—</span></span>
+    </div>
+  </header>
+
+  <nav class="page-nav" id="pageNav">
+    <button data-page="coverage" data-active="true"><span class="num">01</span>Coverage</button>
+    <button data-page="balance" data-active="false"><span class="num">02</span>Pipe Balance</button>
+    <button data-page="pipecreate" data-active="false"><span class="num">03</span>Pipe Create</button>
+    <button data-page="scoring" data-active="false"><span class="num">04</span>Deal Scoring</button>
+    <button data-page="sentiment" data-active="false"><span class="num">05</span>Call Sentiment</button>
+  </nav>
+
+  <!-- ===================== PAGE 1: COVERAGE ===================== -->
+  <div class="page is-active" id="page-coverage">
+    <div class="kpi-strip" id="cov-kpis"></div>
+
+    <div class="tbl-card">
+      <div class="head">
+        <span class="num">01</span>
+        <h3>Weekly detail</h3>
+        <span class="ctx" id="cov-tbl-ctx"></span>
+      </div>
+      <div class="week-filter" id="cov-week-filter"><span class="label">Week</span></div>
+      <div id="cov-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 2: PIPE BALANCE (slides 2-5) ===================== -->
+  <div class="page" id="page-balance">
+    <div class="tbl-card">
+      <div class="head">
+        <span class="num">01</span>
+        <h3>Regional pipe balance</h3>
+        <span class="ctx" id="bal-tbl-ctx"></span>
+      </div>
+      <div class="week-filter" id="bal-quarter-filter"><span class="label">Quarter</span></div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span class="label">Show</span>
+          <div class="pills" id="bal-metric-pills">
+            <button class="pill-btn" data-active="true" data-val="coverage">Coverage</button>
+            <button class="pill-btn" data-val="dollars">Dollars</button>
+          </div>
+        </div>
+      </div>
+      <div id="bal-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 3: PIPE CREATE (slide 15) ===================== -->
+  <div class="page" id="page-pipecreate">
+    <div class="kpi-strip" id="pc-kpis"></div>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="label">Metric</span>
+        <div class="pills" id="pc-metric-pills">
+          <button class="pill-btn" data-active="true" data-val="created">Pipe $</button>
+          <button class="pill-btn" data-val="opps">Opps</button>
+          <button class="pill-btn" data-val="asp">ASP</button>
+        </div>
+      </div>
+    </div>
+    <div class="truncate-note" id="pc-unverified-note" style="display:none">Unverified — the Opportunities target may count opp-product-lines rather than distinct opps; treat this attainment as provisional.</div>
+
+    <div class="tbl-card">
+      <div class="head">
+        <span class="num">01</span>
+        <h3>Pipe create heatmap</h3>
+        <span class="ctx" id="pc-ctx"></span>
+      </div>
+      <div id="pc-heat-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 4: DEAL SCORING ===================== -->
+  <div class="page" id="page-scoring">
+    <div class="filter-bar">
+      <div class="filter-group"><span class="label">Deal Type</span><select id="sc-dealtype"></select></div>
+      <div class="filter-group"><span class="label">Product</span><select id="sc-product"></select></div>
+      <div class="filter-group">
+        <span class="label">Risk</span>
+        <div class="pills" id="sc-risk-pills">
+          <button class="pill-btn" data-active="true" data-val="all">All</button>
+          <button class="pill-btn" data-val="any">Any risk</button>
+          <button class="pill-btn" data-val="2plus">2+ risks</button>
+          <button class="pill-btn" data-val="3">3 risks</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-strip"><div class="kpi-row" id="sc-kpis"></div></div>
+
+    <div class="tbl-card">
+      <div class="head">
+        <span class="num">01</span>
+        <h3>Geo / Region / Territory rollup</h3>
+        <span class="ctx" id="sc-rollup-ctx"></span>
+      </div>
+      <div id="sc-rollup-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 5: CALL SENTIMENT ===================== -->
+  <div class="page" id="page-sentiment">
+    <div class="filter-bar">
+      <div class="filter-group"><span class="label">Geo</span><select id="se-geo"></select></div>
+      <div class="filter-group"><span class="label">Deal Type</span><select id="se-dealtype"></select></div>
+    </div>
+
+    <nav class="page-nav subnav" id="seSubnav">
+      <button data-subtab="overview" data-active="true">Overview</button>
+      <button data-subtab="browse" data-active="false">Browse calls</button>
+    </nav>
+
+    <!-- Overview: the risk tree — click a territory to drill into its at-risk calls -->
+    <div class="se-panel is-active" id="se-panel-overview">
+      <div class="tbl-card">
+        <div class="head"><span class="num">01</span><h3>Risk by Geo / Region / Territory</h3><span class="ctx">sorted by at-risk pipeline · click a territory for its at-risk calls</span></div>
+        <div id="se-geo-table"></div>
+      </div>
+    </div>
+
+    <!-- Browse: the searchable call-summary list on its own -->
+    <div class="se-panel" id="se-panel-browse">
+      <div class="tbl-card">
+        <div class="head">
+          <span class="num">01</span>
+          <h3>Call summaries</h3>
+          <span class="ctx" id="se-list-ctx"></span>
+        </div>
+        <div class="summary-toolbar">
+          <div class="filter-group" style="padding-left:0">
+            <span class="label">Search</span>
+            <input type="text" id="se-search" placeholder="Search call notes…" />
+          </div>
+          <div class="filter-group">
+            <span class="label">Signal</span>
+            <div class="pills" id="se-signal-pills">
+              <button class="pill-btn" data-active="true" data-val="all">All</button>
+              <button class="pill-btn" data-val="risk">Any risk</button>
+              <button class="pill-btn" data-val="win">Any win</button>
+              <button class="pill-btn" data-val="mixed">Mixed</button>
+            </div>
+          </div>
+        </div>
+        <div id="se-list-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="drawer"></div>
+
+<script>
+const $  = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+const RISK_COLS = ['risk_building_own_tool', 'risk_competitor_present', 'risk_needs_business_case'];
+const WIN_COLS  = ['win_urgency_signal', 'win_renewal_language', 'win_active_negotiation', 'win_champion_present',
+                   'win_planning_rollout', 'win_stakeholder_aligned', 'win_explicit_commitment'];
+const RISK_LABELS = {
+  risk_building_own_tool:   'Building own tool',
+  risk_competitor_present:  'Competitor present',
+  risk_needs_business_case: 'Needs business case',
+};
+const WIN_LABELS = {
+  win_urgency_signal:      'Urgency signal',
+  win_renewal_language:    'Renewal language',
+  win_active_negotiation:  'Active negotiation',
+  win_champion_present:    'Champion present',
+  win_planning_rollout:    'Planning rollout',
+  win_stakeholder_aligned: 'Stakeholder aligned',
+  win_explicit_commitment: 'Explicit commitment',
+};
+
+// Signal-phrase highlighting in call summaries — the SAME regexes pipeline/extract_signals.py
+// uses to set each risk/win flag, ported verbatim, so the highlighted span is exactly the
+// text that tripped the signal (not an approximation). Keyed by column; `kind` picks the
+// highlight color. Keep in sync with extract_signals.py PATTERNS if those ever change.
+const SIGNAL_PATTERNS = {
+  risk_building_own_tool:   { kind: 'risk', re: /build(?:ing)? (?:their|its|our|an?) own tool|in-house tool|home-?grown|internal tool|custom(?:-| )built tool/ig },
+  risk_competitor_present:  { kind: 'risk', re: /competitor|competing (?:product|vendor|solution|tool)/ig },
+  risk_needs_business_case: { kind: 'risk', re: /business case|roi justification|budget approval|cost justification/ig },
+  win_urgency_signal:       { kind: 'win',  re: /urgen(?:t|cy)|deadline|asap|time-sensitive/ig },
+  win_renewal_language:     { kind: 'win',  re: /renew(?:al|ing|s)?/ig },
+  win_active_negotiation:   { kind: 'win',  re: /negotiat/ig },
+  win_champion_present:     { kind: 'win',  re: /champion/ig },
+  win_planning_rollout:     { kind: 'win',  re: /roll-?out|rollout|implementation plan|go-?live|deployment plan/ig },
+  win_stakeholder_aligned:  { kind: 'win',  re: /stakeholder/ig },
+  win_explicit_commitment:  { kind: 'win',  re: /commit(?:ted|ment|s)?|agreed to (?:move forward|proceed|purchase|sign)/ig },
+};
+
+// Wrap every signal-phrase occurrence in <mark>, HTML-escaping the text around and inside
+// each match. `cols` limits which signals to light up — pass the opp's flagged cols so only
+// phrases that actually tripped a signal are highlighted. Overlaps are resolved by earliest
+// start (risk beats win on a tie) so <mark> tags never nest.
+function highlightSignals(raw, cols) {
+  const spans = [];
+  cols.forEach(c => {
+    const p = SIGNAL_PATTERNS[c]; if (!p) return;
+    p.re.lastIndex = 0; let m;
+    while ((m = p.re.exec(raw)) !== null) {
+      spans.push({ start: m.index, end: m.index + m[0].length, kind: p.kind, label: RISK_LABELS[c] || WIN_LABELS[c] });
+      if (m.index === p.re.lastIndex) p.re.lastIndex++;
+    }
+  });
+  if (!spans.length) return escapeHtml(raw);
+  spans.sort((a, b) => a.start - b.start || (a.kind === 'risk' ? -1 : 1));
+  let out = '', pos = 0;
+  for (const s of spans) {
+    if (s.start < pos) continue;
+    out += escapeHtml(raw.slice(pos, s.start));
+    out += `<mark class="hl-${s.kind}" title="${s.label}">${escapeHtml(raw.slice(s.start, s.end))}</mark>`;
+    pos = s.end;
+  }
+  return out + escapeHtml(raw.slice(pos));
+}
+
+// ---------------- formatting helpers ----------------
+const fmtM = n => {
+  if (n == null || Number.isNaN(n)) return '—';
+  const sign = n < 0 ? '-' : '';
+  return `${sign}${(Math.abs(n) / 1e6).toFixed(2)}<span class="unit">M</span>`;
+};
+const fmtX = n => n == null || Number.isNaN(n) ? '—' : `${n.toFixed(2)}<span class="unit">×</span>`;
+const fmtPctUnit = n => n == null || Number.isNaN(n) ? '—' : `${Math.round(n * 100)}<span class="unit">%</span>`;
+const fmtUSD = n => {
+  if (n == null || Number.isNaN(n)) return '—';
+  const sign = n < 0 ? '-' : '';
+  return sign + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+};
+const fmtPct1 = n => n == null || Number.isNaN(n) ? '—' : (n * 100).toFixed(1) + '%';
+const fmtPct0 = n => n == null || Number.isNaN(n) ? '—' : Math.round(n * 100) + '%';
+const fmtDate = s => {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return '—';
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+};
+const winProbColor = p => p == null ? 'var(--ink-4)' : p >= 0.6 ? 'var(--good)' : p >= 0.3 ? 'var(--warn)' : 'var(--bad)';
+const netSignalColor = n => n > 0 ? 'var(--good)' : n < 0 ? 'var(--bad)' : 'var(--ink-4)';
+const quarterOf = dateStr => {
+  const d = new Date(dateStr);
+  const q = Math.floor(d.getUTCMonth() / 3) + 1;
+  return `Q${q} FY${String(d.getUTCFullYear()).slice(-2)}`;
+};
+function dedupeBy(rows, key) {
+  const seen = new Set(), out = [];
+  for (const r of rows) {
+    const k = r[key];
+    if (k == null || seen.has(k)) continue;
+    seen.add(k); out.push(r);
+  }
+  return out;
+}
+function countDistinct(rows, key) { return new Set(rows.map(r => r[key])).size; }
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function median(nums) {
+  if (!nums.length) return null;
+  const s = [...nums].sort((a, b) => a - b), mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+// ---------------- shared Geo/Region/Territory tree collapse state ----------------
+// One independent store per tree table so expanding one tab's tree doesn't affect
+// another's: Coverage's weekly detail, Pipe Balance's timepoint table, Pipe
+// Create's heatmap, and Deal Scoring's rollup.
+const treeCollapsed = { coverage: {}, balance: {}, pipe: {}, scoring: {}, seGeo: {} };
+function treeToggle(store, key, defaultCollapsed) {
+  treeCollapsed[store][key] = !isTreeCollapsed(store, key, defaultCollapsed);
+}
+function isTreeCollapsed(store, key, defaultCollapsed) {
+  const v = treeCollapsed[store][key];
+  return v === undefined ? defaultCollapsed : v;
+}
+// Delegated click handler shared by every tree table — reads the row's own
+// data-toggle-default so toggling inverts whatever default that row actually used.
+function wireTreeToggle(containerId, store, onRerender) {
+  $(containerId).addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-toggle-key]');
+    if (!tr) return;
+    treeToggle(store, tr.dataset.toggleKey, tr.dataset.toggleDefault === 'true');
+    onRerender();
+  });
+}
+
+// Fixed geo display order, shared by every Geo -> Region -> Territory tree table.
+const GEO_ORDER = ['AMS', 'EMEA', 'APAC', 'Public Sector', 'Unassigned'];
+
+// Shared tree-body walker: `nodes` is a flat array of objects each carrying
+// Geo/Region/Territory (null at the geo/region level), `store` is one of
+// treeCollapsed's keys, and `cells(node)` renders that row's <td>s. Used by the
+// Coverage, Pipe Balance, and Pipe Create tables so the expand/collapse
+// interaction and the Geo -> Region -> Territory structure exist in one place.
+function treeBody(nodes, store, cells) {
+  const geos = GEO_ORDER.filter(g => nodes.some(r => r.Geo === g && r.Region == null));
+  const totalsRow = nodes.find(r => r.Geo === 'All');
+
+  let body = '';
+  geos.forEach(geo => {
+    const geoRow = nodes.find(r => r.Geo === geo && r.Region == null);
+    if (!geoRow) return;
+    const regions = [...new Set(nodes.filter(r => r.Geo === geo && r.Region != null && r.Territory == null).map(r => r.Region))].sort();
+    const geoKey = `G::${geo}`, geoCollapsed = isTreeCollapsed(store, geoKey, false);
+    body += `<tr class="row-geo ${geoCollapsed ? 'is-collapsed' : ''}" data-toggle-key="${geoKey}" data-toggle-default="false">
+      <td><span class="row-chev">▾</span>${geo}${regions.length ? `<span class="row-meta">${regions.length} region${regions.length === 1 ? '' : 's'}</span>` : ''}</td>
+      ${cells(geoRow)}
+    </tr>`;
+    if (!geoCollapsed) {
+      regions.forEach(region => {
+        const regionRow = nodes.find(r => r.Geo === geo && r.Region === region && r.Territory == null);
+        if (!regionRow) return;
+        const territories = [...new Set(nodes.filter(r => r.Geo === geo && r.Region === region && r.Territory != null).map(r => r.Territory))].sort();
+        const regionKey = `R::${geo}::${region}`, regionCollapsed = isTreeCollapsed(store, regionKey, true);
+        body += `<tr class="row-region ${regionCollapsed ? 'is-collapsed' : ''}" data-toggle-key="${regionKey}" data-toggle-default="true">
+          <td><span class="row-chev">▾</span>${region}${territories.length ? `<span class="row-meta">${territories.length} territor${territories.length === 1 ? 'y' : 'ies'}</span>` : ''}</td>
+          ${cells(regionRow)}
+        </tr>`;
+        if (!regionCollapsed) {
+          territories.forEach(territory => {
+            const tRow = nodes.find(r => r.Geo === geo && r.Region === region && r.Territory === territory);
+            if (!tRow) return;
+            body += `<tr class="row-territory"><td>${territory}</td>${cells(tRow)}</tr>`;
+          });
+        }
+      });
+    }
+  });
+
+  return body + (totalsRow ? `<tr class="totals"><td>All</td>${cells(totalsRow)}</tr>` : '');
+}
+
+// ---------------- page nav ----------------
+$$('#pageNav button').forEach(btn => btn.addEventListener('click', () => {
+  $$('#pageNav button').forEach(b => b.dataset.active = 'false');
+  $$('.page').forEach(v => v.classList.remove('is-active'));
+  btn.dataset.active = 'true';
+  $('#page-' + btn.dataset.page).classList.add('is-active');
+}));
+
+// ---------------- drawer ----------------
+// Two drawer "views" share the same panel: a single-opp view (drawerHtml) and a
+// team view listing a Territory's open opportunities (teamDrawerHtml). Clicking an
+// opp inside the team view drills into the single-opp view with a "← Back" link
+// that re-renders the team view — same #drawer element throughout, just its
+// innerHTML changes, so there's no second panel/overlay to manage.
+let _teamDrawerArgs = null;
+// Call Sentiment risk drill-down: the current deduped call-data set (set by
+// renderSentimentTab) and the last-opened slice, so the single-opp drawer's "← Back"
+// can re-open the at-risk list it came from.
+let _seDeduped = [];
+let _riskDrawerArgs = null;
+
+function openDrawer(row, backTo) {
+  $('#drawer').innerHTML = drawerHtml(row, backTo);
+  $('#drawer').classList.add('open');
+  $('#drawer-overlay').classList.add('open');
+}
+function openTeamDrawer(geo, region, territory) {
+  _teamDrawerArgs = [geo, region, territory];
+  const rows = intel.filter(r => r.Geo === geo && (region == null || r.Region === region) && (territory == null || r.Territory === territory));
+  $('#drawer').innerHTML = teamDrawerHtml(geo, region, territory, rows);
+  $('#drawer').classList.add('open');
+  $('#drawer-overlay').classList.add('open');
+  $$('#drawer [data-opp-idx]').forEach(el => el.addEventListener('click', () => {
+    openDrawer(rows[Number(el.dataset.oppIdx)], 'reopenTeamDrawer()');
+  }));
+}
+function reopenTeamDrawer() { if (_teamDrawerArgs) openTeamDrawer(..._teamDrawerArgs); }
+
+// Drill-down from the Call Sentiment risk tree: the at-risk opps for a Geo/Region/
+// Territory slice, each showing its call count, sorted by open_pipe (its contribution
+// to that slice's At-Risk Pipe). Clicking one opens the single-opp drawer — where the
+// Call Summaries now sit right under the overview — so "which calls led to the risk"
+// is one more click away. Built on _seDeduped (one row per opp, so open_pipe is summed
+// on the right grain), scoped to risk_score >= 1.
+function openRiskDrawer(geo, region, territory) {
+  _riskDrawerArgs = [geo, region, territory];
+  const rows = _seDeduped
+    .filter(r => r.Geo === geo && (region == null || r.Region === region) && (territory == null || r.Territory === territory) && (r.risk_score ?? 0) >= 1)
+    .sort((a, b) => (b.open_pipe || 0) - (a.open_pipe || 0));
+  $('#drawer').innerHTML = riskDrawerHtml(geo, region, territory, rows);
+  $('#drawer').classList.add('open');
+  $('#drawer-overlay').classList.add('open');
+  $$('#drawer [data-opp-idx]').forEach(el => el.addEventListener('click', () => {
+    openDrawer(rows[Number(el.dataset.oppIdx)], 'reopenRiskDrawer()');
+  }));
+}
+function reopenRiskDrawer() { if (_riskDrawerArgs) openRiskDrawer(..._riskDrawerArgs); }
+
+function riskDrawerHtml(geo, region, territory, rows) {
+  const label = territory || region || geo;
+  const breadcrumb = [geo, region, territory].filter(Boolean).join(' › ');
+  const atRiskPipe = rows.reduce((a, r) => a + (r.open_pipe || 0), 0);
+  const callCount = r => (r.Call_Summaries || []).filter(s => typeof s === 'string' && s.length).length;
+  const withCalls = rows.filter(r => callCount(r) > 0).length;
+
+  const rowsHtml = rows.map((r, i) => {
+    const nCalls = callCount(r);
+    return `<div class="team-opp-row" data-opp-idx="${i}">
+      <div class="team-opp-main">
+        <span class="team-opp-id">${r.Opportunity_Id ?? '—'}${(r.risk_score ?? 0) >= 2 ? '<span class="risk-badge">High risk</span>' : ''}${nCalls ? `<span class="call-badge">${nCalls} call${nCalls === 1 ? '' : 's'}</span>` : ''}</span>
+        <span class="team-opp-sub">${r.Product ?? '—'} · ${r.Deal_Type ?? '—'} · ${signalDotsHtml(r)}</span>
+      </div>
+      <div class="team-opp-metrics">
+        <span class="team-opp-wp" style="color:var(--bad);font-weight:600">${r.risk_score ?? 0} risk</span>
+        <span class="team-opp-exp">${fmtUSD(r.open_pipe)}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="drawer-header">
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      <div class="drawer-title">${label}</div>
+      <div class="drawer-sub">${breadcrumb} · ${rows.length} at-risk opportunit${rows.length === 1 ? 'y' : 'ies'}</div>
+    </div>
+    <div class="drawer-section">
+      <div class="meta-grid">
+        <div class="meta-item"><div class="meta-label">At-Risk Opps</div><div class="meta-value" style="color:var(--bad)">${rows.length}</div></div>
+        <div class="meta-item"><div class="meta-label">At-Risk Pipe</div><div class="meta-value">${fmtUSD(atRiskPipe)}</div></div>
+        <div class="meta-item"><div class="meta-label">With Call Data</div><div class="meta-value">${withCalls} of ${rows.length}</div></div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <h4>At-Risk Opportunities</h4>
+      ${rowsHtml || '<div class="caption" style="text-align:left">No at-risk opportunities in this slice.</div>'}
+    </div>
+  `;
+}
+function closeDrawer() {
+  $('#drawer').classList.remove('open');
+  $('#drawer-overlay').classList.remove('open');
+}
+$('#drawer-overlay').addEventListener('click', closeDrawer);
+
+function teamDrawerHtml(geo, region, territory, rows) {
+  const label = territory || region || geo;
+  const breadcrumb = [geo, region, territory].filter(Boolean).join(' › ');
+  const sorted = [...rows].sort((a, b) => expectedBookings(b) - expectedBookings(a));
+  const totalExpected = sorted.reduce((a, r) => a + expectedBookings(r), 0);
+  const medianWinProb = median(sorted.map(r => r.Win_Prob || 0));
+  const withCallData = sorted.filter(r => r.opp_id != null).length;
+
+  const rowsHtml = sorted.map((r, i) => `
+    <div class="team-opp-row" data-opp-idx="${i}">
+      <div class="team-opp-main">
+        <span class="team-opp-id">${r.Opportunity_Id ?? '—'}${(r.risk_score ?? 0) >= 2 ? '<span class="risk-badge">High risk</span>' : ''}${(r.Call_Summaries || []).length ? `<span class="call-badge">${r.Call_Summaries.length} call${r.Call_Summaries.length === 1 ? '' : 's'}</span>` : ''}</span>
+        <span class="team-opp-sub">${r.Product ?? '—'} · ${r.Deal_Type ?? '—'} · ${signalDotsHtml(r)}</span>
+      </div>
+      <div class="team-opp-metrics">
+        <span class="team-opp-wp" style="color:${winProbColor(r.Win_Prob)}">${fmtPct1(r.Win_Prob)}</span>
+        <span class="team-opp-exp">${fmtUSD(expectedBookings(r))}</span>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="drawer-header">
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      <div class="drawer-title">${label}</div>
+      <div class="drawer-sub">${breadcrumb} · ${sorted.length} open opportunit${sorted.length === 1 ? 'y' : 'ies'}</div>
+    </div>
+    <div class="drawer-section">
+      <div class="meta-grid">
+        <div class="meta-item"><div class="meta-label">Expected Bookings</div><div class="meta-value">${fmtUSD(totalExpected)}</div></div>
+        <div class="meta-item"><div class="meta-label">Median Win Prob</div><div class="meta-value" style="color:${winProbColor(medianWinProb)}">${fmtPct1(medianWinProb)}</div></div>
+        <div class="meta-item"><div class="meta-label">With Call Data</div><div class="meta-value">${withCallData} of ${sorted.length}</div></div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <h4>Open Opportunities</h4>
+      ${rowsHtml || '<div class="caption" style="text-align:left">No open opportunities for this team.</div>'}
+    </div>
+  `;
+}
+
+function expectedBookings(r) { return (r.Product_NACV || 0) * (r.Win_Prob || 0); }
+
+function drawerHtml(row, backTo) {
+  const hasCallData = row.opp_id != null;
+  const summaries = (row.Call_Summaries || []).filter(s => typeof s === 'string' && s.length);
+  const metaItem = (label, value) => `<div class="meta-item"><div class="meta-label">${label}</div><div class="meta-value">${value}</div></div>`;
+
+  const overview = `
+    <div class="meta-grid">
+      ${metaItem('Win Prob', `<span style="color:${winProbColor(row.Win_Prob)};font-weight:600;font-family:var(--mono)">${fmtPct1(row.Win_Prob)}</span>`)}
+      ${metaItem('Expected Bookings', `<span style="font-family:var(--mono)">${fmtUSD(expectedBookings(row))}</span>`)}
+      ${metaItem('NACV', `<span style="font-family:var(--mono)">${fmtUSD(row.Product_NACV)}</span>`)}
+      ${metaItem('Product', row.Product ?? '—')}
+      ${metaItem('Raw Stage', row.Raw_Stage ?? '—')}
+      ${metaItem('Segment', row.Segment ?? '—')}
+      ${metaItem('Source', row.Source ?? '—')}
+      ${metaItem('Stage Age', row.Stage_Age != null ? Math.round(row.Stage_Age) + 'd' : '—')}
+      ${metaItem('NextStep Age', row.NextStep_Age != null ? Math.round(row.NextStep_Age) + 'd' : '—')}
+      ${metaItem('Call Summaries', summaries.length ? `<span style="color:var(--primary);font-weight:600">${summaries.length}</span>` : '<span style="color:var(--ink-4)">None on file</span>')}
+    </div>`;
+
+  // Win_Factors/Risk_Factors come from the model notebook: the fitted logistic
+  // regression's logit decomposed into per-feature contributions (coefficient x
+  // this row's transformed feature value), top 3 each direction. Output-only,
+  // same as the call-signal columns below — distinct from them (these explain the
+  // MODEL's score; the signal sections below are call-transcript sentiment).
+  const factorSection = (title, factors, color) => `
+    <div class="drawer-section">
+      <h4>${title}</h4>
+      ${factors && factors.length
+        ? factors.map(f => `<div class="signal-row"><span class="signal-icon" style="background:var(--${color})"></span><span class="signal-label">${f}</span></div>`).join('')
+        : '<div class="caption" style="text-align:left">No significant factors</div>'}
+    </div>`;
+
+  const signalSection = (cols, labels, color) => cols.map(c => {
+    const flagged = Number(row[c]) === 1;
+    return `<div class="signal-row" style="opacity:${flagged ? 1 : 0.4}">
+      <span class="signal-icon" style="background:var(--${color})"></span>
+      <span class="signal-label">${labels[c]}</span>
+      ${flagged ? `<span class="flagged-badge ${color}">Flagged</span>` : ''}
+    </div>`;
+  }).join('');
+
+  // Call_Summaries (from data/call_summaries.csv, attached in the notebook) — the
+  // actual call notes behind the risk/win signal flags above, one paragraph per
+  // call (an opp can have several). Checked independently of hasCallData since
+  // the two are populated from different source files joined the same way.
+  // Highlight only the signals that actually fired for this opp (flagged cols), so the
+  // marked phrases line up with the Risk/Win Signals sections above.
+  const flaggedCols = [...RISK_COLS, ...WIN_COLS].filter(c => Number(row[c]) === 1);
+  const hasRisk = RISK_COLS.some(c => Number(row[c]) === 1);
+  const hasWin  = WIN_COLS.some(c => Number(row[c]) === 1);
+  const hlLegend = (hasRisk || hasWin) ? `<div class="hl-legend">${hasRisk ? '<mark class="hl-risk">risk phrase</mark>' : ''}${hasWin ? '<mark class="hl-win">win phrase</mark>' : ''}</div>` : '';
+  const summarySection = summaries.length ? `
+    <div class="drawer-section">
+      <h4>Call Summaries (${summaries.length})</h4>
+      ${hlLegend}
+      ${summaries.map((s, i) => `<p class="call-summary">${summaries.length > 1 ? `<span class="call-idx">Call ${i + 1} of ${summaries.length}</span>` : ''}${highlightSignals(s, flaggedCols)}</p>`).join('')}
+    </div>` : '';
+
+  return `
+    <div class="drawer-header">
+      ${backTo ? `<button class="drawer-back" onclick="${backTo}">← Back</button>` : ''}
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      <div class="drawer-title">${row.Opportunity_Id ?? '—'}</div>
+      <div class="drawer-sub">${row.Product ?? '—'} · ${row.Deal_Type ?? '—'}</div>
+      <div class="drawer-sub">${row.Geo ?? '—'} · ${row.Territory ?? '—'} · Closes ${fmtDate(row.CloseDate)}</div>
+    </div>
+    <div class="drawer-section">
+      <h4>Opportunity Overview</h4>
+      ${overview}
+    </div>
+    ${summarySection}
+    ${factorSection('Factors Favoring Win', row.Win_Factors, 'good')}
+    ${factorSection('Factors Favoring Loss', row.Risk_Factors, 'bad')}
+    ${hasCallData ? `
+    <div class="drawer-section">
+      <h4>Risk Signals</h4>
+      ${signalSection(RISK_COLS, RISK_LABELS, 'bad')}
+    </div>
+    <div class="drawer-section">
+      <h4>Win Signals</h4>
+      ${signalSection(WIN_COLS, WIN_LABELS, 'good')}
+    </div>` : `
+    <div class="drawer-section">
+      <div class="caption" style="text-align:left">No call data available for this opportunity.</div>
+    </div>`}
+  `;
+}
+
+// ---------------- data load ----------------
+let coverage = [], intel = [], timepoints = [], pcRows = [];
+
+async function loadJSON(path) {
+  try {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch (e) {
+    console.warn(`Could not load ${path} — run the pipeline first, or serve this folder over http:// (fetch of local files is blocked under file://).`, e);
+    return [];
+  }
+}
+
+(async function init() {
+  [coverage, intel, timepoints, pcRows] = await Promise.all([
+    loadJSON('../output/gtm_coverage.json'),
+    loadJSON('../output/gtm_intel.json'),
+    loadJSON('../output/gtm_timepoints.json'),
+    loadJSON('../output/gtm_pipe_create.json'),
+  ]);
+  const dates = [...coverage.map(r => r.snapshot_date), ...intel.map(r => r.snapshot_date)].filter(Boolean).sort();
+  if (dates.length) $('#as-of').textContent = fmtDate(dates[dates.length - 1]);
+
+  initCoverageTab();
+  initBalanceTab();
+  initPipeCreateTab();
+  initScoringTab();
+  initSentimentTab();
+})();
+
+// ===================== TAB 1: COVERAGE =====================
+let covState = { week: null };
+
+function initCoverageTab() {
+  if (!coverage.length) {
+    $('#cov-kpis').innerHTML = '<div class="empty-state">No coverage data — run pipeline/coverage.py</div>';
+    return;
+  }
+  wireTreeToggle('#cov-table-wrap', 'coverage', () => renderCoverageTree(covState.week));
+  renderCoverageTab();
+}
+
+function renderCoverageTab() {
+  // Scoped to the in-flight quarter only — coverage.json now carries every quarter
+  // in config.QUARTERS, and a future quarter's single standing row is tagged
+  // QuarterWeek=1 too, which would otherwise sort ahead of this quarter's real
+  // weeks 2-N. This weekly-curve view only ever makes sense for the current quarter
+  // anyway (a future quarter has no week-over-week history yet — see Pipe Balance).
+  const allRows = coverage.filter(r => r.Geo === 'All' && r.is_current).sort((a, b) => a.week_of_quarter - b.week_of_quarter);
+  if (!allRows.length) { $('#cov-kpis').innerHTML = '<div class="empty-state">No coverage rows</div>'; return; }
+  const latest = allRows[allRows.length - 1];
+  if (covState.week == null) covState.week = latest.week_of_quarter;
+  const targetMissing = latest.target == null;
+
+  $('#cov-kpis').innerHTML = `
+    <div class="kpi-meta"><span>${latest.quarter} · <span class="now">Week ${latest.week_of_quarter} of ${allRows.length}</span></span><span>All</span></div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="k">Open Pipeline</div><div class="v-row"><div class="v">${fmtM(latest.open_pipe)}</div></div></div>
+      <div class="kpi-card"><div class="k">Booked</div><div class="v-row"><div class="v">${fmtM(latest.booked)}</div></div></div>
+      <div class="kpi-card is-primary"><div class="k">Coverage</div><div class="v-row"><div class="v">${fmtX(latest.coverage)}</div></div>${latest.coverage == null ? `<div class="sub">${targetMissing ? 'No target at this level' : 'LTB ≤ 0'}</div>` : ''}</div>
+      <div class="kpi-card"><div class="k">LTB</div><div class="v-row"><div class="v">${fmtM(latest.LTB)}</div></div></div>
+    </div>
+    <div class="kpi-row kpi-row-3">
+      <div class="kpi-card"><div class="k">Target</div><div class="v-row"><div class="v">${fmtM(latest.target)}</div></div></div>
+      <div class="kpi-card"><div class="k">Attainment</div><div class="v-row"><div class="v" style="${attainmentColor(latest)}">${latest.target ? fmtPctUnit(latest.booked / latest.target) : '—'}</div></div></div>
+      <div class="kpi-card"><div class="k">Coverage WoW</div><div class="v-row">${deltaPill(latest.coverage_wow)}</div></div>
+    </div>
+  `;
+  $('#cov-tbl-ctx').textContent = `Week ${covState.week}`;
+  renderCoverageWeekFilter(allRows);
+  renderCoverageTree(covState.week);
+}
+
+function attainmentColor(latest) {
+  if (!latest.target) return 'color:var(--ink-4)';
+  const a = latest.booked / latest.target;
+  if (a < 0.75) return 'color:var(--warn)';
+  if (a >= 0.95) return 'color:var(--good)';
+  return '';
+}
+
+function deltaPill(wow) {
+  if (wow == null) return `<span class="delta zero">— WoW</span>`;
+  const cls = wow > 0 ? 'pos' : wow < 0 ? 'neg' : 'zero';
+  const sign = wow > 0 ? '+' : '';
+  return `<span class="delta ${cls}">${sign}${wow.toFixed(2)}× WoW</span>`;
+}
+
+function renderCoverageWeekFilter(rows) {
+  const el = $('#cov-week-filter');
+  el.innerHTML = '<span class="label">Week</span>' + rows.map(r => `<button class="week-pill" data-week="${r.week_of_quarter}" data-active="${r.week_of_quarter === covState.week}">W${r.week_of_quarter}</button>`).join('');
+  $$('.week-pill', el).forEach(btn => btn.addEventListener('click', () => {
+    covState.week = Number(btn.dataset.week);
+    $$('.week-pill', el).forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    $('#cov-tbl-ctx').textContent = `Week ${covState.week}`;
+    renderCoverageTree(covState.week);
+  }));
+}
+
+// Always-visible, expandable Geo -> Region -> Territory tree for the given week
+// (geo rows expanded by default, region rows collapsed by default), plus a
+// totals row for the quarter-wide 'All' figure. Scoped to the in-flight quarter —
+// see renderCoverageTab's comment on why.
+function renderCoverageTree(week) {
+  const weekRows = coverage.filter(r => r.week_of_quarter === week && r.is_current);
+  const covClass = r => r.coverage == null ? 'cov-neu' : r.coverage >= (r.cov_benchmark ?? 3) ? 'cov-ok' : 'cov-bad';
+  const wowClass = r => r.coverage_wow == null ? '' : r.coverage_wow > 0 ? 'wow-pos' : r.coverage_wow < 0 ? 'wow-neg' : '';
+  const wowText = r => r.coverage_wow == null ? '—' : (r.coverage_wow > 0 ? '+' : '') + r.coverage_wow.toFixed(2) + '×';
+  const cells = r => `
+    <td>${fmtUSD(r.open_pipe)}</td>
+    <td>${fmtUSD(r.booked)}</td>
+    <td>${fmtUSD(r.target)}</td>
+    <td>${fmtUSD(r.LTB)}</td>
+    <td class="${covClass(r)}">${r.coverage == null ? '—' : r.coverage.toFixed(2) + '×'}</td>
+    <td class="${wowClass(r)}">${wowText(r)}</td>`;
+
+  const body = treeBody(weekRows, 'coverage', cells);
+  if (!body) {
+    $('#cov-table-wrap').innerHTML = '<div class="empty-state">No data for this week</div>';
+    return;
+  }
+
+  $('#cov-table-wrap').innerHTML = `<table class="detail">
+    <thead><tr><th>Geo</th><th>Open Pipe</th><th>Booked</th><th>Target</th><th>LTB</th><th>Coverage</th><th>WoW</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+// ===================== TAB 2: PIPE BALANCE (slides 2-5) =====================
+// gtm_timepoints.json has one row per (quarter, timepoint, Geo/Region/Territory),
+// timepoint in {day1, wk_ago, day_ago, current}. Pivoting to one node per grain
+// lets the same treeBody() walker used by Coverage render this table; a quarter
+// that hasn't started yet simply has no day1/wk_ago/day_ago rows, so those columns
+// (and every delta) fall through to '—' with no special-casing.
+let balState = { quarter: null, metric: 'coverage' };
+
+function initBalanceTab() {
+  if (!timepoints.length) {
+    $('#bal-table-wrap').innerHTML = '<div class="empty-state">No timepoint data — run pipeline/coverage.py</div>';
+    return;
+  }
+  const quarters = [...new Set(timepoints.map(r => r.quarter))]
+    .map(q => timepoints.find(r => r.quarter === q))
+    .sort((a, b) => new Date(a.quarter_start) - new Date(b.quarter_start));
+  balState.quarter = (quarters.find(r => r.is_current) || quarters[0]).quarter;
+
+  renderBalanceQuarterFilter(quarters);
+  $$('#bal-metric-pills button').forEach(btn => btn.addEventListener('click', () => {
+    $$('#bal-metric-pills button').forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    balState.metric = btn.dataset.val;
+    renderBalanceTree();
+  }));
+  wireTreeToggle('#bal-table-wrap', 'balance', renderBalanceTree);
+  renderBalanceTab();
+}
+
+function renderBalanceQuarterFilter(quarters) {
+  const el = $('#bal-quarter-filter');
+  el.innerHTML = '<span class="label">Quarter</span>' + quarters.map(r =>
+    `<button class="week-pill" data-q="${r.quarter}" data-active="${r.quarter === balState.quarter}">${r.quarter}</button>`).join('');
+  $$('.week-pill', el).forEach(btn => btn.addEventListener('click', () => {
+    balState.quarter = btn.dataset.q;
+    $$('.week-pill', el).forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    renderBalanceTab();
+  }));
+}
+
+function renderBalanceTab() {
+  const ctx = timepoints.find(r => r.quarter === balState.quarter);
+  $('#bal-tbl-ctx').textContent = ctx
+    ? (ctx.is_future ? 'Quarter not yet started — standing only' : `Needed coverage ${ctx.cov_benchmark}×`)
+    : '';
+  renderBalanceTree();
+}
+
+function pivotByGrain(rows, tagKey) {
+  const key = r => `${r.Geo}|${r.Region ?? ''}|${r.Territory ?? ''}`;
+  const map = new Map();
+  rows.forEach(r => {
+    const k = key(r);
+    if (!map.has(k)) map.set(k, { Geo: r.Geo, Region: r.Region, Territory: r.Territory });
+    map.get(k)[r[tagKey]] = r;
+  });
+  return [...map.values()];
+}
+
+function renderBalanceTree() {
+  const rows = timepoints.filter(r => r.quarter === balState.quarter);
+  if (!rows.length) { $('#bal-table-wrap').innerHTML = '<div class="empty-state">No data for this quarter</div>'; return; }
+  const nodes = pivotByGrain(rows, 'timepoint');
+  const metric = balState.metric;   // 'coverage' | 'dollars'
+
+  const val   = n => n == null ? null : (metric === 'coverage' ? n.coverage : n.open_pipe);
+  const fmt   = v => v == null ? '—' : metric === 'coverage' ? v.toFixed(2) + '×' : fmtUSD(v);
+  const fmtD  = v => v == null ? '—' : (v > 0 ? '+' : '') + (metric === 'coverage' ? v.toFixed(2) + '×' : fmtUSD(v));
+  const dCls  = v => v == null ? '' : v > 0 ? 'wow-pos' : v < 0 ? 'wow-neg' : '';
+  const delta = (a, b) => (a == null || b == null) ? null : a - b;
+  const covClass = n => {
+    const cur = n.current;
+    if (!cur || cur.coverage == null) return 'cov-neu';
+    return cur.coverage >= (cur.cov_benchmark ?? 3) ? 'cov-ok' : 'cov-bad';
+  };
+
+  const cells = n => {
+    const d1 = val(n.day1), wk = val(n.wk_ago), da = val(n.day_ago), cu = val(n.current);
+    const qtd = delta(cu, d1), vsWk = delta(cu, wk), vsDa = delta(cu, da);
+    return `
+      <td>${fmt(d1)}</td>
+      <td>${fmt(wk)}</td>
+      <td>${fmt(da)}</td>
+      <td class="${metric === 'coverage' ? covClass(n) : ''}">${fmt(cu)}</td>
+      <td class="${dCls(qtd)}">${fmtD(qtd)}</td>
+      <td class="${dCls(vsWk)}">${fmtD(vsWk)}</td>
+      <td class="${dCls(vsDa)}">${fmtD(vsDa)}</td>`;
+  };
+
+  const body = treeBody(nodes, 'balance', cells);
+  $('#bal-table-wrap').innerHTML = `<table class="detail">
+    <thead><tr><th>Geo</th><th>Pre-Q (Day 1)</th><th>1 Week Ago</th><th>1 Day Ago</th><th>Current</th>
+    <th>QTD Change</th><th>Current vs. Last Week</th><th>Current vs. Yesterday</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+// ===================== TAB 3: PIPE CREATE (slide 15) =====================
+// gtm_pipe_create.json has one row per (week 1-14, Geo/Region/Territory). Pivoted
+// to one node per grain with a `weeks` lookup, so the heatmap's columns are weeks
+// instead of the timepoint labels Pipe Balance uses — same treeBody() walker.
+let pcState = { metric: 'created' };
+const PC_BANDS = { created: [0.25, 0.50, 0.75, 1.00], opps: [0.25, 0.50, 0.75, 1.00], asp: [0.70, 0.85, 0.95, 1.10] };
+const PC_ATT_KEY = { created: 'att_created', opps: 'att_opps', asp: 'att_asp' };
+
+function initPipeCreateTab() {
+  if (!pcRows.length) {
+    $('#pc-kpis').innerHTML = '<div class="empty-state">No pipe-create data — run pipeline/pipe_create.py</div>';
+    $('#pc-heat-wrap').innerHTML = '';
+    return;
+  }
+  $$('#pc-metric-pills button').forEach(btn => btn.addEventListener('click', () => {
+    $$('#pc-metric-pills button').forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    pcState.metric = btn.dataset.val;
+    $('#pc-unverified-note').style.display = pcState.metric === 'created' ? 'none' : 'block';
+    renderPipeHeat();
+  }));
+  wireTreeToggle('#pc-heat-wrap', 'pipe', renderPipeHeat);
+  renderPipeCreateTab();
+}
+
+function pcAttColor(a) {
+  if (a == null) return 'color:var(--ink-4)';
+  if (a >= 0.75) return 'color:var(--good)';
+  if (a >= 0.25) return 'color:var(--warn)';
+  return 'color:var(--bad)';
+}
+
+function renderPipeCreateTab() {
+  const qtd = pcRows.filter(r => r.Geo === 'All' && r.days_counted > 0);
+  const created = qtd.reduce((a, r) => a + (r.created || 0), 0);
+  const target  = qtd.reduce((a, r) => a + (r.target_created || 0), 0);
+  const opps    = qtd.reduce((a, r) => a + (r.opps || 0), 0);
+  const oppTarget = qtd.reduce((a, r) => a + (r.target_opps || 0), 0);
+  const asp = opps ? created / opps : null;
+  const targetAsp = oppTarget ? target / oppTarget : null;
+  const attCreated = target ? created / target : null;
+  // Latest OBSERVED week, not the max week number — pcRows always has all 14 weeks
+  // (future weeks carry target-only rows with days_counted=0), so an unfiltered
+  // max would always read 14 regardless of how far the quarter has progressed.
+  const latestWeek = Math.max(...qtd.map(r => r.week_of_quarter));
+
+  $('#pc-kpis').innerHTML = `
+    <div class="kpi-meta"><span>QTD through Week ${latestWeek} of 14</span><span>All</span></div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="k">Pipe Created</div><div class="v-row"><div class="v">${fmtM(created)}</div></div></div>
+      <div class="kpi-card"><div class="k">Pipe Target</div><div class="v-row"><div class="v">${fmtM(target)}</div></div></div>
+      <div class="kpi-card is-primary"><div class="k">Attainment</div><div class="v-row"><div class="v" style="${pcAttColor(attCreated)}">${attCreated == null ? '—' : fmtPctUnit(attCreated)}</div></div></div>
+      <div class="kpi-card"><div class="k">Opps Created</div><div class="v-row"><div class="v">${opps.toLocaleString()}</div></div><div class="sub">unverified — see note above</div></div>
+    </div>
+    <div class="kpi-row kpi-row-3">
+      <div class="kpi-card"><div class="k">Opp Target</div><div class="v-row"><div class="v">${oppTarget.toLocaleString()}</div></div><div class="sub">unverified</div></div>
+      <div class="kpi-card"><div class="k">Actual ASP</div><div class="v-row"><div class="v">${fmtUSD(asp)}</div></div></div>
+      <div class="kpi-card"><div class="k">Target ASP</div><div class="v-row"><div class="v">${fmtUSD(targetAsp)}</div></div><div class="sub">unverified</div></div>
+    </div>
+  `;
+  $('#pc-ctx').textContent = `Week ${latestWeek} of 14`;
+  renderPipeHeat();
+}
+
+function heatStyle(a, metric) {
+  if (a == null) return 'color:var(--ink-4)';
+  const t = PC_BANDS[metric];
+  if (a >= t[3]) return 'background:var(--good-band);color:var(--good);font-weight:600';
+  if (a >= t[2]) return 'background:var(--good-soft);color:var(--good)';
+  if (a >= t[1]) return 'background:var(--warn-soft);color:var(--warn)';
+  if (a >= t[0]) return 'background:var(--bad-soft);color:var(--bad)';
+  return 'background:var(--bad-band);color:var(--bad);font-weight:600';
+}
+
+function renderPipeHeat() {
+  const nodes = pivotByGrain(pcRows, 'week_of_quarter');
+  const metric = pcState.metric;
+  const attKey = PC_ATT_KEY[metric];
+  const bands = PC_BANDS[metric];
+
+  const weekNums = [...new Set(pcRows.map(r => r.week_of_quarter))].sort((a, b) => a - b);
+  const weekMeta = {};
+  pcRows.forEach(r => { weekMeta[r.week_of_quarter] = r; });
+
+  // QTD = sum(actual) / sum(target) over observed weeks — volume-weighted, not an
+  // average of weekly ratios, matching how coverage.py aggregates elsewhere.
+  const qtdAttainment = n => {
+    const observed = weekNums.filter(w => n[w] && n[w].days_counted > 0);
+    if (metric === 'asp') {
+      const c  = observed.reduce((a, w) => a + (n[w].created || 0), 0);
+      const o  = observed.reduce((a, w) => a + (n[w].opps || 0), 0);
+      const tc = observed.reduce((a, w) => a + (n[w].target_created || 0), 0);
+      const to = observed.reduce((a, w) => a + (n[w].target_opps || 0), 0);
+      const actualAsp = o ? c / o : null, targetAsp = to ? tc / to : null;
+      return (actualAsp != null && targetAsp) ? actualAsp / targetAsp : null;
+    }
+    const actKey = metric === 'created' ? 'created' : 'opps';
+    const tgtKey = metric === 'created' ? 'target_created' : 'target_opps';
+    const act = observed.reduce((a, w) => a + (n[w][actKey] || 0), 0);
+    const tgt = observed.reduce((a, w) => a + (n[w][tgtKey] || 0), 0);
+    return tgt ? act / tgt : null;
+  };
+
+  const pct = a => a == null ? '—' : Math.round(a * 100) + '%';
+  const cells = n => {
+    const qtd = qtdAttainment(n);
+    const weekCells = weekNums.map(w => {
+      const r = n[w];
+      const a = r ? r[attKey] : null;
+      const partial = r && r.days_counted < r.days_in_week;
+      const title = r ? ` title="${fmtDate(r.week_start)}–${fmtDate(r.week_end)}${partial ? ` (${r.days_counted} of ${r.days_in_week} days)` : ''}"` : '';
+      return `<td class="heat" style="${heatStyle(a, metric)}"${title}>${pct(a)}</td>`;
+    }).join('');
+    return `<td class="heat" style="${heatStyle(qtd, metric)}">${pct(qtd)}</td>${weekCells}`;
+  };
+
+  const headCells = weekNums.map(w => {
+    const m = weekMeta[w];
+    const partial = m && m.days_counted < m.days_in_week;
+    const title = m ? ` title="${fmtDate(m.week_start)}–${fmtDate(m.week_end)} (${m.days_counted} of ${m.days_in_week} days)"` : '';
+    return `<th${partial ? title : ''}>W${w}${partial ? ' ·' : ''}</th>`;
+  }).join('');
+
+  const body = treeBody(nodes, 'pipe', cells);
+  const pctOf = i => Math.round(bands[i] * 100) + '%';
+  $('#pc-heat-wrap').innerHTML = `
+    <div class="legend">
+      <span class="key"><span class="swatch area" style="background:var(--bad-band)"></span>&lt;${pctOf(0)}</span>
+      <span class="key"><span class="swatch area" style="background:var(--bad-soft)"></span>${pctOf(0)}–${pctOf(1)}</span>
+      <span class="key"><span class="swatch area" style="background:var(--warn-soft)"></span>${pctOf(1)}–${pctOf(2)}</span>
+      <span class="key"><span class="swatch area" style="background:var(--good-soft)"></span>${pctOf(2)}–${pctOf(3)}</span>
+      <span class="key"><span class="swatch area" style="background:var(--good-band)"></span>≥${pctOf(3)}</span>
+    </div>
+    <div class="heat-wrap"><table class="detail">
+      <thead><tr><th>Geo</th><th>QTD</th>${headCells}</tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+}
+
+// ===================== TAB 4: DEAL SCORING =====================
+let scState = { risk: 'all' };
+
+function initScoringTab() {
+  if (!intel.length) {
+    $('#sc-kpis').innerHTML = '';
+    $('#sc-rollup-wrap').innerHTML = '<div class="empty-state">No scored opportunities — run the model notebook</div>';
+    return;
+  }
+  const opt = vals => ['<option value="">All</option>', ...vals.map(v => `<option value="${v}">${v}</option>`)].join('');
+  $('#sc-dealtype').innerHTML = opt([...new Set(intel.map(r => r.Deal_Type))].filter(Boolean).sort());
+  $('#sc-product').innerHTML  = opt([...new Set(intel.map(r => r.Product))].filter(Boolean).sort());
+
+  ['#sc-dealtype', '#sc-product'].forEach(id => $(id).addEventListener('change', renderScoringTab));
+  $$('#sc-risk-pills button').forEach(btn => btn.addEventListener('click', () => {
+    $$('#sc-risk-pills button').forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    scState.risk = btn.dataset.val;
+    renderScoringTab();
+  }));
+  wireTreeToggle('#sc-rollup-wrap', 'scoring', renderScoringRollup);
+  // Territory (leaf) rows have no toggle — clicking one opens that team's open
+  // opportunities instead. Delegated so it survives every re-render.
+  $('#sc-rollup-wrap').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-team-key]');
+    if (!tr) return;
+    openTeamDrawer(...tr.dataset.teamKey.split('||'));
+  });
+  renderScoringTab();
+}
+
+function passesRiskFilter(riskScore, filterVal) {
+  if (filterVal === 'any') return riskScore >= 1;
+  if (filterVal === '2plus') return riskScore >= 2;
+  if (filterVal === '3') return riskScore === 3;
+  return true;
+}
+
+function getScoringFiltered() {
+  const dt = $('#sc-dealtype').value, prod = $('#sc-product').value;
+  return intel.filter(r =>
+    (!dt || r.Deal_Type === dt) &&
+    (!prod || r.Product === prod) &&
+    passesRiskFilter(r.risk_score ?? 0, scState.risk));
+}
+
+// Latest (max week_of_quarter) coverage.json row for a Geo/Region/Territory slice —
+// the single source of truth for Open Pipe / Bookings / Target, shared with the
+// Coverage tab so the two views never disagree on those three numbers. Scoped to
+// r.is_current: coverage.json now carries every quarter in config.QUARTERS, and
+// without this filter a future quarter's row (tagged week_of_quarter=1) would be
+// indistinguishable from — and could out-rank — the in-flight quarter's real weeks.
+function latestCoverageRow(geo, region, territory) {
+  const rows = coverage.filter(r =>
+    r.is_current && r.Geo === geo &&
+    (r.Region ?? null) === (region ?? null) && (r.Territory ?? null) === (territory ?? null));
+  if (!rows.length) return null;
+  return rows.reduce((a, b) => a.week_of_quarter > b.week_of_quarter ? a : b);
+}
+
+// Current quarter's [start, end] derived from coverage.json's own snapshot dates.
+// Scoped to r.is_current first — coverage.json now spans multiple quarters, and
+// the previous "min snapshot_date across all rows" approach would anchor on
+// whichever quarter's buffer happens to start earliest, not the actual current one.
+function currentQuarterBounds() {
+  const dates = coverage.filter(r => r.is_current).map(r => new Date(r.snapshot_date)).filter(d => !isNaN(d));
+  if (!dates.length) return null;
+  const minDate = new Date(Math.min(...dates));
+  const qStartMonth = Math.floor(minDate.getUTCMonth() / 3) * 3;
+  const start = new Date(Date.UTC(minDate.getUTCFullYear(), qStartMonth, 1));
+  const end = new Date(Date.UTC(minDate.getUTCFullYear(), qStartMonth + 3, 0));
+  return { start, end };
+}
+
+// Always-visible, expandable Geo -> Region -> Territory rollup (same tree pattern
+// as the Coverage tab). Open Pipe/Bookings/Target come from gtm_coverage.json (so
+// the two tabs never disagree); Median Win Prob/Expected Bookings are computed here
+// from gtm_intel.json, scoped to CloseDate within the current quarter — that data
+// holds every open SKU regardless of which quarter it's expected to close in
+// (CloseDates run out to 2027+), so unscoped it looks wildly inflated against a
+// single quarter's target.
+function renderScoringRollup() {
+  const qBounds = currentQuarterBounds();
+  const inQuarterIntel = qBounds
+    ? intel.filter(r => { const cd = new Date(r.CloseDate); return cd >= qBounds.start && cd <= qBounds.end; })
+    : intel;
+
+  function computeSlice(geo, region, territory) {
+    const rows = inQuarterIntel.filter(r =>
+      (geo === 'All' || r.Geo === geo) &&
+      (region == null || r.Region === region) &&
+      (territory == null || r.Territory === territory));
+    const medianWinProb = median(rows.map(r => r.Win_Prob || 0));
+    const weightedOpen = rows.reduce((a, r) => a + (r.Product_NACV || 0) * (r.Win_Prob || 0), 0);
+    const cov = latestCoverageRow(geo, region, territory);
+    const openPipe = cov ? cov.open_pipe : null;
+    const booked   = cov ? cov.booked : null;
+    const target   = cov ? cov.target : null;
+    const expected = weightedOpen + (booked || 0);
+    const expectedVsTarget = target != null ? expected - target : null;
+    return { openPipe, booked, medianWinProb, expected, target, expectedVsTarget };
+  }
+
+  const vsClass = r => r.expectedVsTarget == null ? 'cov-neu' : r.expectedVsTarget >= 0 ? 'cov-ok' : 'cov-bad';
+  const vsText  = r => r.expectedVsTarget == null ? '—' : (r.expectedVsTarget >= 0 ? '+' : '-') + fmtUSD(Math.abs(r.expectedVsTarget));
+  const cells = r => `
+    <td>${fmtUSD(r.openPipe)}</td>
+    <td>${fmtUSD(r.booked)}</td>
+    <td style="color:${winProbColor(r.medianWinProb)};font-weight:600">${fmtPct1(r.medianWinProb)}</td>
+    <td>${fmtUSD(r.expected)}</td>
+    <td>${fmtUSD(r.target)}</td>
+    <td class="${vsClass(r)}">${vsText(r)}</td>`;
+
+  const order = ['AMS', 'EMEA', 'APAC', 'Public Sector', 'Unassigned'];
+  const geos = order.filter(g => intel.some(r => r.Geo === g));
+
+  let body = '';
+  geos.forEach(geo => {
+    const regions = [...new Set(intel.filter(r => r.Geo === geo).map(r => r.Region))].filter(Boolean).sort();
+    const geoKey = `G::${geo}`, geoCollapsed = isTreeCollapsed('scoring', geoKey, false);
+    body += `<tr class="row-geo ${geoCollapsed ? 'is-collapsed' : ''}" data-toggle-key="${geoKey}" data-toggle-default="false">
+      <td><span class="row-chev">▾</span>${geo}<span class="row-meta">${regions.length} region${regions.length === 1 ? '' : 's'}</span></td>
+      ${cells(computeSlice(geo, null, null))}
+    </tr>`;
+    if (!geoCollapsed) {
+      regions.forEach(region => {
+        const territories = [...new Set(intel.filter(r => r.Geo === geo && r.Region === region).map(r => r.Territory))].filter(Boolean).sort();
+        const regionKey = `R::${geo}::${region}`, regionCollapsed = isTreeCollapsed('scoring', regionKey, true);
+        body += `<tr class="row-region ${regionCollapsed ? 'is-collapsed' : ''}" data-toggle-key="${regionKey}" data-toggle-default="true">
+          <td><span class="row-chev">▾</span>${region}<span class="row-meta">${territories.length} territor${territories.length === 1 ? 'y' : 'ies'}</span></td>
+          ${cells(computeSlice(geo, region, null))}
+        </tr>`;
+        if (!regionCollapsed) {
+          territories.forEach(territory => {
+            body += `<tr class="row-territory" data-team-key="${geo}||${region}||${territory}"><td>${territory}</td>${cells(computeSlice(geo, region, territory))}</tr>`;
+          });
+        }
+      });
+    }
+  });
+
+  const totals = `<tr class="totals"><td>All</td>${cells(computeSlice('All', null, null))}</tr>`;
+
+  $('#sc-rollup-wrap').innerHTML = `<table class="detail">
+    <thead><tr><th>Geo</th><th>Open Pipe</th><th>Bookings</th><th>Median Win Prob</th><th>Expected Bookings</th><th>Target</th><th>vs Target</th></tr></thead>
+    <tbody>${body}${totals}</tbody>
+  </table>`;
+  // is_current guard: same reason as latestCoverageRow/currentQuarterBounds above —
+  // an unscoped max would pick up a future quarter's week_of_quarter=1 tag.
+  const currentRows = coverage.filter(r => r.is_current);
+  const maxWeek = currentRows.length ? Math.max(...currentRows.map(r => r.week_of_quarter)) : null;
+  $('#sc-rollup-ctx').textContent = maxWeek ? `Open Pipe / Bookings / Target as of Week ${maxWeek}` : '';
+}
+
+function signalDotsHtml(row) {
+  const dots = [];
+  if (Number(row.risk_building_own_tool) === 1)  dots.push(`<span class="dot dot-bad" title="${RISK_LABELS.risk_building_own_tool}"></span>`);
+  if (Number(row.risk_competitor_present) === 1)  dots.push(`<span class="dot dot-bad" title="${RISK_LABELS.risk_competitor_present}"></span>`);
+  if (Number(row.risk_needs_business_case) === 1) dots.push(`<span class="dot dot-warn" title="${RISK_LABELS.risk_needs_business_case}"></span>`);
+  WIN_COLS.forEach(c => { if (Number(row[c]) === 1) dots.push(`<span class="dot dot-good" title="${WIN_LABELS[c]}"></span>`); });
+  return dots.length ? dots.join('') : '<span style="color:var(--ink-4)">—</span>';
+}
+
+function renderScoringTab() {
+  let rows = getScoringFiltered();
+
+  const totalNacv = rows.reduce((a, r) => a + (r.Product_NACV || 0), 0);
+  const medianWinProb = median(rows.map(r => r.Win_Prob || 0));
+  const oppCount = countDistinct(rows, 'Opportunity_Id');
+  const withCallData = countDistinct(rows.filter(r => r.opp_id != null), 'opp_id');
+  const highRiskCount = new Set(rows.filter(r => (r.risk_score ?? 0) >= 2).map(r => r.Opportunity_Id)).size;
+
+  $('#sc-kpis').innerHTML = `
+    <div class="kpi-card"><div class="k">Opportunities</div><div class="v-row"><div class="v">${oppCount.toLocaleString()}</div></div><div class="sub">${withCallData.toLocaleString()} with call signals</div></div>
+    <div class="kpi-card"><div class="k">Pipeline NACV</div><div class="v-row"><div class="v">${fmtM(totalNacv)}</div></div></div>
+    <div class="kpi-card"><div class="k">Median Win Probability</div><div class="v-row"><div class="v" style="color:${winProbColor(medianWinProb)}">${fmtPctUnit(medianWinProb)}</div></div></div>
+    <div class="kpi-card"><div class="k">High-Risk Deals</div><div class="v-row"><div class="v" style="color:var(--bad)">${highRiskCount.toLocaleString()}</div></div></div>
+  `;
+
+  renderScoringRollup();
+}
+
+// ===================== TAB 5: CALL SENTIMENT =====================
+let seState = { search: '', signal: 'all', sortKey: 'risk_score', sortDir: 'desc' };
+
+function initSentimentTab() {
+  if (!intel.length) {
+    ['#se-list-wrap','#se-geo-table'].forEach(id => $(id).innerHTML = '<div class="empty-state">No data</div>');
+    return;
+  }
+  const withCallData = intel.filter(r => r.opp_id != null);
+  const opt = vals => ['<option value="">All</option>', ...vals.map(v => `<option value="${v}">${v}</option>`)].join('');
+  $('#se-geo').innerHTML      = opt([...new Set(withCallData.map(r => r.Geo))].filter(Boolean).sort());
+  $('#se-dealtype').innerHTML = opt([...new Set(withCallData.map(r => r.Deal_Type))].filter(Boolean).sort());
+
+  ['#se-geo', '#se-dealtype'].forEach(id => $(id).addEventListener('change', renderSentimentTab));
+  $('#se-search').addEventListener('input', e => { seState.search = e.target.value.trim(); renderSentimentTab(); });
+  $$('#se-signal-pills button').forEach(btn => btn.addEventListener('click', () => {
+    $$('#se-signal-pills button').forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    seState.signal = btn.dataset.val;
+    renderSentimentTab();
+  }));
+  wireTreeToggle('#se-geo-table', 'seGeo', renderSentimentTab);
+  // Territory (leaf) rows with at-risk opps drill into openRiskDrawer. Delegated so it
+  // survives every re-render; territory rows carry no data-toggle-key, so this never
+  // collides with the expand/collapse handler wired above.
+  $('#se-geo-table').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-risk-key]');
+    if (!tr) return;
+    openRiskDrawer(...tr.dataset.riskKey.split('||'));
+  });
+  // Overview / Browse sub-tabs — both panels stay in the DOM and are re-rendered by
+  // renderSentimentTab regardless of which is visible; this just toggles which shows.
+  $$('#seSubnav button').forEach(btn => btn.addEventListener('click', () => {
+    $$('#seSubnav button').forEach(b => b.dataset.active = 'false');
+    btn.dataset.active = 'true';
+    $$('#page-sentiment .se-panel').forEach(p => p.classList.remove('is-active'));
+    $('#se-panel-' + btn.dataset.subtab).classList.add('is-active');
+  }));
+  renderSentimentTab();
+}
+
+function renderSentimentTab() {
+  const geo = $('#se-geo').value, dt = $('#se-dealtype').value;
+  const withCallData = intel.filter(r => r.opp_id != null && (!dt || r.Deal_Type === dt));
+  const deduped = dedupeBy(withCallData, 'opp_id');
+  const filtered = deduped.filter(r => !geo || r.Geo === geo);
+  // Cache the Deal-Type-filtered, deduped call-data set (all geos, one row per opp) so
+  // the risk tree's territory drill-down opens exactly the opps the tree is built from.
+  _seDeduped = deduped;
+
+  if (!filtered.length) {
+    ['#se-list-wrap','#se-geo-table'].forEach(id => $(id).innerHTML = '<div class="empty-state">No opportunities match these filters</div>');
+    return;
+  }
+
+  renderCallSummaryList(filtered);
+  $('#se-geo-table').innerHTML = geoBreakdownTable(deduped);
+}
+
+// The Deal Scoring drawer already reads Call_Summaries directly off gtm_intel.json
+// (see drawerHtml) — this list is the browsable entry point into that same data:
+// search the actual call text, filter by signal, sort by what matters, then click
+// through to the full opp for every summary + factor + signal on that deal.
+function passesSignalFilter(r, val) {
+  const risk = (r.risk_score ?? 0) >= 1, win = (r.win_score ?? 0) >= 1;
+  if (val === 'risk')  return risk;
+  if (val === 'win')   return win;
+  if (val === 'mixed') return risk && win;
+  return true;
+}
+
+function getSentimentListRows(filtered) {
+  const term = seState.search.toLowerCase();
+  let rows = filtered.filter(r => passesSignalFilter(r, seState.signal));
+  if (term) rows = rows.filter(r => (r.Call_Summaries || []).some(s => typeof s === 'string' && s.toLowerCase().includes(term)));
+
+  const key = seState.sortKey, dir = seState.sortDir;
+  rows = [...rows].sort((a, b) => {
+    let av = a[key] ?? -Infinity, bv = b[key] ?? -Infinity;
+    if (av < bv) return dir === 'asc' ? -1 : 1;
+    if (av > bv) return dir === 'asc' ? 1 : -1;
+    return 0;
+  });
+  return rows;
+}
+
+// Snippet shown in the list: if the user searched, center the excerpt on the first
+// match and highlight it; otherwise just lead with the first call's opening line.
+function summarySnippet(row, term) {
+  const summaries = (row.Call_Summaries || []).filter(s => typeof s === 'string' && s.length);
+  if (!summaries.length) return '<span style="color:var(--ink-4)">No summary text</span>';
+  if (term) {
+    const hit = summaries.find(s => s.toLowerCase().includes(term));
+    if (hit) {
+      const idx = hit.toLowerCase().indexOf(term);
+      const start = Math.max(0, idx - 60), end = Math.min(hit.length, idx + term.length + 80);
+      const snippet = (start > 0 ? '…' : '') + hit.slice(start, end) + (end < hit.length ? '…' : '');
+      const escaped = escapeHtml(snippet);
+      return escaped.replace(new RegExp(escapeRegExp(escapeHtml(term)), 'ig'), m => `<mark>${m}</mark>`);
+    }
+  }
+  const s = summaries[0];
+  return escapeHtml(s.length > 160 ? s.slice(0, 160) + '…' : s);
+}
+
+function renderCallSummaryList(filtered) {
+  const term = seState.search.toLowerCase();
+  const rows = getSentimentListRows(filtered);
+  $('#se-list-ctx').textContent = `${rows.length.toLocaleString()} of ${filtered.length.toLocaleString()} matching`;
+
+  if (!rows.length) {
+    $('#se-list-wrap').innerHTML = '<div class="empty-state">No call summaries match these filters</div>';
+    return;
+  }
+
+  const truncated = rows.length > 200;
+  const shown = rows.slice(0, 200);
+  const arrow = k => seState.sortKey === k ? `<span class="sort-arrow">${seState.sortDir === 'asc' ? '▲' : '▼'}</span>` : '';
+  const cols = [
+    ['Opportunity_Id', 'Opp ID'], ['Product', 'Product'], ['Geo', 'Geo'],
+    ['risk_score', 'Risk'], ['win_score', 'Win'], ['net_signal', 'Net'],
+  ];
+  const thead = `<tr>${cols.map(([k, label]) => `<th data-key="${k}">${label}${arrow(k)}</th>`).join('')}<th>Call excerpt</th></tr>`;
+
+  const tbody = shown.map((r, i) => `
+    <tr data-idx="${i}">
+      <td>${r.Opportunity_Id ?? ''}${(r.risk_score ?? 0) >= 2 ? '<span class="risk-badge">High risk</span>' : ''}</td>
+      <td>${r.Product ?? ''}</td>
+      <td>${r.Geo ?? ''}</td>
+      <td style="color:var(--bad)">${r.risk_score ?? 0}</td>
+      <td style="color:var(--good)">${r.win_score ?? 0}</td>
+      <td style="color:${netSignalColor(r.net_signal)}">${r.net_signal ?? '—'}</td>
+      <td class="snippet-cell">${summarySnippet(r, term)}</td>
+    </tr>`).join('');
+
+  $('#se-list-wrap').innerHTML = `<table class="detail"><thead>${thead}</thead><tbody>${tbody}</tbody></table>
+    ${truncated ? `<div class="truncate-note">Showing 200 of ${rows.length} matching opportunities</div>` : ''}`;
+
+  $$('#se-list-wrap thead th').forEach(th => { if (!th.dataset.key) return; th.addEventListener('click', () => {
+    const k = th.dataset.key;
+    if (seState.sortKey === k) seState.sortDir = seState.sortDir === 'asc' ? 'desc' : 'asc';
+    else { seState.sortKey = k; seState.sortDir = 'desc'; }
+    renderCallSummaryList(filtered);
+  }); });
+  $$('#se-list-wrap tbody tr').forEach(tr => tr.addEventListener('click', () => {
+    openDrawer(shown[Number(tr.dataset.idx)]);
+  }));
+}
+
+function barTracks(data, color) {
+  const max = Math.max(...data.map(d => d.value), 0.0001);
+  return data.map(d => `
+    <div class="bar-row">
+      <div class="bar-label">${d.label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(d.value / max) * 100}%; background:var(--${color})"></div>
+        <div class="bar-value" style="color:var(--${color})">${fmtPct0(d.value)}</div>
+      </div>
+      <div class="bar-count">${d.count}</div>
+    </div>`).join('');
+}
+
+function netDistributionChart(rows) {
+  const buckets = {};
+  rows.forEach(r => { const v = r.net_signal ?? 0; buckets[v] = (buckets[v] || 0) + 1; });
+  const keys = Object.keys(buckets).map(Number).sort((a, b) => a - b);
+  const max = Math.max(...keys.map(k => buckets[k]), 1);
+  const W = 1180, H = 220, pad = { l: 44, r: 24, t: 14, b: 32 };
+  const bw = (W - pad.l - pad.r) / keys.length;
+  const bars = keys.map((k, i) => {
+    const h = (buckets[k] / max) * (H - pad.t - pad.b);
+    const x = pad.l + i * bw;
+    const color = k > 0 ? 'var(--good)' : k < 0 ? 'var(--bad)' : 'var(--ink-4)';
+    return `<rect x="${x + 3}" y="${H - pad.b - h}" width="${Math.max(bw - 6, 2)}" height="${h}" rx="3" fill="${color}" opacity="0.75">
+      <title>Net signal ${k}: ${buckets[k]} opps</title></rect>
+      <text class="axis-label" x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${k}</text>`;
+  }).join('');
+  return `<svg class="chart" style="height:220px" viewBox="0 0 ${W} ${H}">
+    <line class="axis-line" x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b}" y2="${H - pad.b}"/>
+    ${bars}
+  </svg>`;
+}
+
+// Risk profile for a slice of deduped (one row per opp) call-data opportunities.
+// open_pipe is per-opp (identical across an opp's SKU rows), so the deduped set is
+// the correct grain to sum it on — "At-Risk Pipe" = open_pipe summed over opps
+// carrying >=1 risk signal, i.e. how much pipeline is exposed, distinct from
+// "Any Risk %" (the share of that slice's opps carrying any risk signal).
+function riskSlice(rows) {
+  const n = rows.length;
+  const atRisk = rows.filter(r => (r.risk_score ?? 0) >= 1);
+  return {
+    opps: n,
+    atRiskOpps: atRisk.length,
+    anyRisk: n ? atRisk.length / n : 0,
+    atRiskPipe: atRisk.reduce((a, r) => a + (r.open_pipe || 0), 0),
+    anyWin: n ? rows.filter(r => (r.win_score ?? 0) >= 1).length / n : 0,
+    medianWinProb: median(rows.map(r => r.Win_Prob || 0)),
+  };
+}
+
+// Geo -> Region -> Territory risk tree, sorted by At-Risk Pipe descending at every
+// level so the pipeline carrying the most risk surfaces at the top. Same collapse
+// interaction as the other tree tables (via the 'seGeo' store + wireTreeToggle).
+function geoBreakdownTable(deduped) {
+  if (!deduped.length) return '<div class="empty-state">No data</div>';
+  const sliceOf = (geo, region, territory) => riskSlice(deduped.filter(r =>
+    r.Geo === geo && (region == null || r.Region === region) && (territory == null || r.Territory === territory)));
+  const childrenBy = (key, filt) => [...new Set(deduped.filter(filt).map(r => r[key]))].filter(Boolean);
+  const sortByPipe = (keys, pipeOf) => keys.map(k => ({ k, p: pipeOf(k) })).sort((a, b) => b.p - a.p).map(x => x.k);
+
+  const geos = childrenBy('Geo', () => true);
+  // Global scale = largest geo-level at-risk pipe, so the inline bars are comparable
+  // across the whole table (the biggest exposure reads as a full bar).
+  const maxPipe = Math.max(1, ...geos.map(g => sliceOf(g, null, null).atRiskPipe));
+  const pipeCell = v => {
+    const pct = Math.min(100, v / maxPipe * 100);
+    return `<td style="font-family:var(--mono);font-weight:600;color:var(--bad);background:linear-gradient(90deg,var(--bad-soft) ${pct}%,transparent ${pct}%)">${fmtUSD(v)}</td>`;
+  };
+  const cells = s => `
+    <td>${s.opps}</td>
+    <td style="color:var(--bad);font-weight:600">${s.atRiskOpps}</td>
+    <td style="color:var(--bad)">${fmtPct0(s.anyRisk)}</td>
+    ${pipeCell(s.atRiskPipe)}`;
+
+  let body = '';
+  sortByPipe(geos, g => sliceOf(g, null, null).atRiskPipe).forEach(geo => {
+    const regions = sortByPipe(
+      childrenBy('Region', r => r.Geo === geo),
+      rg => sliceOf(geo, rg, null).atRiskPipe);
+    const geoKey = `G::${geo}`, geoCollapsed = isTreeCollapsed('seGeo', geoKey, false);
+    body += `<tr class="row-geo ${geoCollapsed ? 'is-collapsed' : ''}" data-toggle-key="${geoKey}" data-toggle-default="false">
+      <td><span class="row-chev">▾</span>${geo}${regions.length ? `<span class="row-meta">${regions.length} region${regions.length === 1 ? '' : 's'}</span>` : ''}</td>
+      ${cells(sliceOf(geo, null, null))}
+    </tr>`;
+    if (!geoCollapsed) {
+      regions.forEach(region => {
+        const territories = sortByPipe(
+          childrenBy('Territory', r => r.Geo === geo && r.Region === region),
+          t => sliceOf(geo, region, t).atRiskPipe);
+        const regionKey = `R::${geo}::${region}`, regionCollapsed = isTreeCollapsed('seGeo', regionKey, true);
+        body += `<tr class="row-region ${regionCollapsed ? 'is-collapsed' : ''}" data-toggle-key="${regionKey}" data-toggle-default="true">
+          <td><span class="row-chev">▾</span>${region}${territories.length ? `<span class="row-meta">${territories.length} territor${territories.length === 1 ? 'y' : 'ies'}</span>` : ''}</td>
+          ${cells(sliceOf(geo, region, null))}
+        </tr>`;
+        if (!regionCollapsed) {
+          territories.forEach(territory => {
+            const s = sliceOf(geo, region, territory);
+            // Territories with at-risk opps are clickable → openRiskDrawer lists those
+            // opps and their calls (leaf rows have no chevron, so the whole row is free
+            // to be the drill target, same pattern as the Deal Scoring rollup).
+            const drill = s.atRiskOpps > 0;
+            body += `<tr class="row-territory${drill ? ' se-drill' : ''}"${drill ? ` data-risk-key="${geo}||${region}||${territory}"` : ''}><td>${territory}</td>${cells(s)}</tr>`;
+          });
+        }
+      });
+    }
+  });
+
+  const totals = `<tr class="totals"><td>All</td>${cells(riskSlice(deduped))}</tr>`;
+  return `<table class="detail">
+    <thead><tr>
+      <th>Geo / Region / Territory</th><th>Opps</th><th>At-Risk</th><th>Any Risk</th>
+      <th>At-Risk Pipe</th>
+    </tr></thead>
+    <tbody>${body}${totals}</tbody>
+  </table>`;
+}
+</script>
+</body>
+</html>

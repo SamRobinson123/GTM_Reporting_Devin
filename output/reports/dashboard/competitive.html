@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitive-Risk — The Risk Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1C1A17; --paper:#FAF8F4; --surface:#FFFFFF; --rule:#E3DDD0;
+  --strong:#B23A2E; --moderate:#A6791F; --weak:#6B7280; --neutral:#8B8578; --link:#23405C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+     font:16px/1.6 "IBM Plex Sans",-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible,details:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  a,.tab,.ledger-row,summary{transition:color .15s ease,border-color .15s ease,background-color .15s ease}
+}
+
+.masthead{max-width:900px;margin:0 auto;padding:1.75em 1.5em 0}
+.eyebrow{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+         font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--weak)}
+.wordmark{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;
+          font-size:clamp(2.1em,5vw,3em);margin:.15em 0 .5em;letter-spacing:-.01em}
+.tabs{display:flex;gap:1.75em;border-bottom:1px solid var(--rule);padding-bottom:0}
+.tab{font-family:"IBM Plex Mono",monospace;font-size:.78em;letter-spacing:.06em;text-transform:uppercase;
+     text-decoration:none;color:var(--ink);padding-bottom:.85em;border-bottom:2px solid transparent}
+.tab:hover{color:var(--link)}
+.tab--active{color:var(--link);border-bottom-color:var(--link)}
+
+main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
+
+/* Index ledger */
+.ledger-row{display:flex;align-items:center;gap:1.5em;text-decoration:none;color:var(--ink);
+            padding:1.6em 1.75em;background:var(--surface);border:1px solid var(--rule);
+            border-left:6px solid var(--rule);margin-bottom:1em}
+.ledger-row:hover{border-left-color:var(--link)}
+.ledger-row--strong{border-left-color:var(--strong)}
+.ledger-row--moderate{border-left-color:var(--moderate)}
+.ledger-row--weak{border-left-color:var(--weak)}
+.ledger-main{flex:1;min-width:0}
+.ledger-label{font-family:"IBM Plex Mono",monospace;font-size:.75em;letter-spacing:.08em;
+              text-transform:uppercase;color:var(--weak);margin:0 0 .3em}
+.ledger-figure{font-family:"Fraunces",Georgia,serif;font-size:2em;font-weight:500;margin:0;line-height:1.1}
+.ledger-figure .count{font-family:"IBM Plex Mono",monospace;font-size:.4em;font-weight:400;
+                       color:var(--weak);margin-left:.5em;letter-spacing:0}
+.ledger-caption{font-size:.85em;color:var(--weak);margin:.4em 0 0}
+.ledger-arrow{font-size:1.6em;color:var(--rule);flex-shrink:0}
+.ledger-row:hover .ledger-arrow{color:var(--link)}
+
+/* Overview: top-risk list */
+.top-risk{margin-top:2.5em}
+.top-risk-head{font-family:"IBM Plex Mono",monospace;font-size:.8em;letter-spacing:.08em;
+               text-transform:uppercase;color:var(--weak);border-bottom:1px solid var(--rule);
+               padding-bottom:.6em;margin-bottom:0}
+.risk-row{display:flex;align-items:center;gap:1em;text-decoration:none;color:var(--ink);
+          padding:.85em 0;border-bottom:1px solid var(--rule)}
+.risk-row:hover .risk-account{color:var(--link)}
+.risk-rank{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
+.risk-sev{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--neutral)}
+.risk-sev--strong{background:var(--strong)} .risk-sev--moderate{background:var(--moderate)}
+.risk-sev--weak{background:var(--weak)}
+.risk-account{flex:1;min-width:0;font-family:"Fraunces",Georgia,serif;font-size:1.05em}
+.risk-report{font-family:"IBM Plex Mono",monospace;font-size:.72em;letter-spacing:.05em;
+             text-transform:uppercase;color:var(--weak);flex-shrink:0}
+.risk-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0;min-width:5.5em;text-align:right}
+
+/* Report pages */
+.lead{font-size:1.05em;color:#3a372f;max-width:62ch}
+.geo{margin-top:2.5em}
+.geo-head{font-family:"IBM Plex Mono",monospace;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;
+          color:var(--weak);border-bottom:1px solid var(--rule);padding-bottom:.6em;margin-bottom:0}
+.empty-geo{font-style:italic;color:var(--weak);font-size:.92em;padding:.9em 0;margin:0}
+
+.card{border-bottom:1px solid var(--rule);border-left:5px solid var(--neutral)}
+.card--strong{border-left-color:var(--strong)}
+.card--moderate{border-left-color:var(--moderate)}
+.card--weak{border-left-color:var(--weak)}
+.card summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:1em;
+              padding:1.1em 1em 1.1em 1.2em}
+.card summary::-webkit-details-marker{display:none}
+.card summary::before{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--weak);width:1em}
+.card[open] summary::before{content:"–"}
+.card summary:hover{background:rgba(35,64,92,.04)}
+.card-num{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
+.card-name{font-family:"Fraunces",Georgia,serif;font-size:1.15em;flex:1;min-width:0}
+.card-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0}
+.card-body{padding:0 1.2em 1.4em 3.8em;font-size:.95em}
+.card-body p{margin:.5em 0}
+.card-body ul,.card-body ol{margin:.4em 0;padding-left:1.2em}
+.card-body blockquote{border-left:3px solid var(--rule);margin:.6em 0;padding:.1em 1em;color:#4a4638}
+.card-body code{font-family:"IBM Plex Mono",monospace;background:#f0ede4;padding:1px 4px;font-size:.9em}
+.card-body table{border-collapse:collapse;margin:.6em 0;font-size:.92em}
+.card-body th,.card-body td{border:1px solid var(--rule);padding:4px 10px;text-align:left}
+.cross-link{font-size:.82em;color:var(--weak);margin:.2em 0 .8em}
+
+@media (max-width:600px){
+  .wordmark{font-size:1.7em}
+  .ledger-row{padding:1.2em 1.1em;gap:1em}
+  .ledger-figure{font-size:1.5em}
+  .card-body{padding-left:1.2em}
+}
+</style></head>
+<body><header class="masthead"><div class="eyebrow"><span>Tricentis GTM · Confidential</span><span>Aug 02, 2026</span></div><h1 class="wordmark">The Risk Brief</h1><nav class="tabs"><a class="tab" href="index.html">Overview</a><a class="tab" href="slip.html">Slip-Risk</a><a class="tab" href="loss.html">Loss-Risk</a><a class="tab tab--active" href="competitive.html">Competitive-Risk</a></nav></header><main><p class="lead"><p>Open deals dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) where the calls show the customer
+weighing a competitor. Total NACV exposed: <strong>$1,003,252</strong> — all competitor threats, zero
+build-in-house this quarter. Data as of Jul 30, 2026 (freshly pulled).</p></p><section class="geo"><h2 class="geo-head">AMS — 6 deals, $847,000</h2><details class="card card--moderate"><summary><span class="card-num">1</span><span class="card-name">Home Depot Store Support, Inc.</span><span class="card-amount">$455,500</span></summary><div class="card-body"><p><a id="006Po000011vlFdIAI"></a></p>
+<div class="cross-link">Also flagged in: <a href="slip.html#006Po000011vlFdIAI">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> M Fullenwider · <strong>Stage:</strong> 4 - Technical Evaluation · 103d · Expansion · Tier 1 · Marketing Sourced</li>
+<li><strong>Signal:</strong> rival product gap (NeoLoad → k6): "Natarajan highlighted the need for specific
+  features, including debugging capabilities and multi-zone support, which are crucial for their
+  operations... The conversation also touched on the challenges faced by developers due to missing
+  features, leading to a potential shift towards alternative tools like K6. The team agreed to
+  schedule follow-up sessions to delve deeper into the cloud strategy and Ascode features" — call
+  on Dec 19, 2025 (<a href="https://copilot.clari.com/call/7ab206a0-618a-4e30-a315-3845d608ae15">call</a>).</li>
+<li><strong>Why it's competitive risk:</strong> This is churn risk on a live NeoLoad expansion, driven by a
+  concrete feature gap (debugging, multi-zone) rather than price — a product-fit problem, not a
+  sales pitch to counter. k6 is the fastest-rising performance-testing rival and both NeoLoad and
+  LoadRunner are ceding share to it industry-wide.</li>
+<li><strong>Watch:</strong> This is our single largest exposure this quarter, but it rests on one call now over
+  seven months old with no newer evidence either way — confirm current status with the account
+  team before treating this as live.</li>
+<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/7ab206a0-618a-4e30-a315-3845d608ae15">Dec 19, 2025</a></li>
+</ul></div></details><details class="card card--strong"><summary><span class="card-num">2</span><span class="card-name">Suncor Energy</span><span class="card-amount">$180,000</span></summary><div class="card-body"><p><a id="006Po00000yhEUzIAM"></a></p>
+<div class="cross-link">Also flagged in: <a href="loss.html#006Po00000yhEUzIAM">Loss-Risk</a> · <a href="slip.html#006Po00000yhEUzIAM">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> B Rooke · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 255d · Expansion · Tier 1 · Partner Sourced</li>
+<li><strong>Signal:</strong> competitor selection (Monte Carlo): "Bradley Rooke sought feedback from Terry Lays
+  regarding Trisanus's recent loss in a vendor selection process. Terry appreciated Trisanus's
+  professionalism but highlighted that their offering lacked an integrated observability feature
+  and was not mature enough for their current needs. The competitor, Monte Carlo, provided a
+  consumption-based pricing model, which was more appealing for their budget constraints... Lauren
+  Mulrooney added that Trisanus scored higher in vendor presentations, indicating strong
+  performance despite the loss" — call on Mar 6, 2026
+  (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>).</li>
+<li><strong>Why it's competitive risk:</strong> The customer directly told us they selected Monte Carlo, citing an
+  observability gap (we do data <em>testing</em>, Monte Carlo does <em>monitoring</em>) and a more flexible,
+  consumption-based price. This same opportunity is also on this quarter's <strong>Loss-Risk</strong> report at
+  the higher bar (a stated loss, not just an evaluation) — see there for the full write-up.</li>
+<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">Mar 6, 2026</a> · <a href="https://copilot.clari.com/call/33e241be-68e1-4870-a6b3-84b52569fc03">Feb 26, 2026</a> · <a href="https://copilot.clari.com/call/621a0646-b9f3-463d-95a4-04d4f96ec45f">Dec 9, 2025</a></li>
+</ul></div></details><details class="card card--weak"><summary><span class="card-num">3</span><span class="card-name">Cisco Systems, Inc.</span><span class="card-amount">$81,600</span></summary><div class="card-body"><p><a id="006Po00000rMxu9IAC"></a>
+- <strong>AE:</strong> G Campbell · <strong>Stage:</strong> 3 - Executive Presentation · 232d · New Customer · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> in-house RPA comparison (UiPath): "the ongoing POC for UiPath Cloud and its
+  comparison with Tricentis products... Tricentis scored higher in some areas" — call on Jan 9, 2026
+  (<a href="https://copilot.clari.com/call/c72a59fe-e036-4bed-98ba-f870e5a46966">call</a>).
+- <strong>Why it's competitive risk:</strong> UiPath is Cisco's existing RPA platform, and the internal pitch is
+  "consolidate testing into what we already own" — a real substitution threat even though we
+  scored higher in the bake-off. Every call since (Mar–Jun 2026) has moved on to qTest onboarding
+  and support, with nothing reopening the UiPath comparison — flagged for visibility, not urgency.
+- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/e01ec629-7348-4747-8cb5-1c58b8c96e9d">Jun 2, 2026</a> · <a href="https://copilot.clari.com/call/5ede876d-121c-4299-9979-41d6ec6b2a53">May 19, 2026</a> · <a href="https://copilot.clari.com/call/c72a59fe-e036-4bed-98ba-f870e5a46966">Jan 9, 2026</a> <em>(+15 more)</em></p></div></details><details class="card card--moderate"><summary><span class="card-num">4</span><span class="card-name">Costco Wholesale Corporation</span><span class="card-amount">$69,600</span></summary><div class="card-body"><p><a id="006Po00000uq4dZIAQ"></a>
+- <strong>AE:</strong> J Frankel · <strong>Stage:</strong> 1 - Discovery · 288d · Expansion · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> live 3-way tool eval (Worksoft / UFT): "Ankush, Nicole, and Valerie from GPS outlined
+  their current use of Renorex and interest in evaluating Tosca, Worksoft, and UFT for test
+  automation. They discussed their priority applications, focusing on SAP HCM, followed by Fiori
+  apps and SuccessFactors... Stephen and Josh from Tricentis provided insights into Tosca's
+  integration capabilities with ALM" — call on Jan 6, 2026
+  (<a href="https://copilot.clari.com/call/269ec3ca-2f0f-41d8-80f4-8a9724ca35b9">call</a>).
+- <strong>Why it's competitive risk:</strong> This is a live, unresolved 3-way SAP-automation evaluation —
+  Worksoft is the classic SI/procurement-pushed alternative here. Still early (Discovery, 288 days
+  in stage), so there's time to get ahead of an SI preference with the unified-platform and Cloud
+  ALM story before a shortlist forms.
+- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/269ec3ca-2f0f-41d8-80f4-8a9724ca35b9">Jan 6, 2026</a> · <a href="https://copilot.clari.com/call/f7760aff-e09a-4bc0-8795-39286323f64a">Dec 10, 2025</a> · <a href="https://copilot.clari.com/call/8d79c085-ae33-4bae-918c-475dd411502f">Dec 3, 2025</a> <em>(+6 more)</em></p></div></details><details class="card card--weak"><summary><span class="card-num">5</span><span class="card-name">Covista Inc</span><span class="card-amount">$49,500</span></summary><div class="card-body"><p><a id="006Po000014I2ADIA0"></a></p>
+<div class="cross-link">Also flagged in: <a href="slip.html#006Po000014I2ADIA0">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> B Ross · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 58d · New Customer · Tier 3 · Sales Sourced</li>
+<li><strong>Signal:</strong> pricing benchmark (UiPath): "the broader capabilities of Tosca beyond AI credits,
+  emphasizing its value in automation and maintainability compared to Selenium and manual testing"
+  — call on Jun 16, 2026 (<a href="https://copilot.clari.com/call/80c24a0d-916c-4b81-bc84-a68f9f1fa782">call</a>),
+  following an Apr 29 call where the customer "requested updated quotes with potential multi-year
+  discounts" while benchmarking against UiPath.</li>
+<li><strong>Why it's competitive risk:</strong> The customer used UiPath as a pricing lever in April, but by June
+  the conversation had moved to a Master Service Agreement on hold purely for the customer's own
+  fiscal-year-end budget freeze — we're winning this one. The live risk is the budget pause, not
+  UiPath; hold firm on TCO rather than racing pricing to the bottom.</li>
+<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/80c24a0d-916c-4b81-bc84-a68f9f1fa782">Jun 16, 2026</a> · <a href="https://copilot.clari.com/call/286dc4f8-0021-4ef9-aa6b-f2ec17779aaa">May 29, 2026</a> · <a href="https://copilot.clari.com/call/102dd8f8-0787-42df-bec2-51c6ad5d4a80">Apr 29, 2026</a> <em>(+14 more)</em></li>
+</ul></div></details><details class="card card--weak"><summary><span class="card-num">6</span><span class="card-name">Xcel Energy</span><span class="card-amount">$10,800</span></summary><div class="card-body"><p><a id="006Po000018p7aDIAQ"></a>
+- <strong>AE:</strong> B Ross · <strong>Stage:</strong> 3 - Executive Presentation · 113d · Expansion · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> value objection (Xray): "raised questions about Qtest's value compared to X-ray,
+  particularly in terms of reporting and test management" — call on Mar 23, 2026
+  (<a href="https://copilot.clari.com/call/ae47e35a-e1b9-4357-828c-60d1bb003ac2">call</a>).
+- <strong>Why it's competitive risk:</strong> Xray is the standard qTest objection (Jira-native, cheaper) and no
+  later call resolves it, though the account has since moved on to unrelated Live Compare work —
+  small NACV and low urgency, but worth a governance/single-source-of-truth counter next touch.
+- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/7f3aec56-4be8-47b0-9586-a5c167aaabd8">Jun 24, 2026</a> · <a href="https://copilot.clari.com/call/ae47e35a-e1b9-4357-828c-60d1bb003ac2">Mar 23, 2026</a> · <a href="https://copilot.clari.com/call/c35aad2c-dbab-4d0d-b55b-d3e659c5a3e1">Feb 26, 2026</a> <em>(+7 more)</em></p></div></details></section><section class="geo"><h2 class="geo-head">EMEA — 2 deals, $156,252</h2><details class="card card--weak"><summary><span class="card-num">7</span><span class="card-name">DWS Beteiligungs GmbH</span><span class="card-amount">$123,940</span></summary><div class="card-body"><p><a id="006Po00001El5rhIAB"></a>
+- <strong>AE:</strong> A Rahbar-Nia · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 35d · Expansion · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> internal retention strategy naming rivals: "a strategic approach to retain a client
+  (Fraport) by offering an integrated SAP test automation solution (TTA) instead of third-party
+  alternatives like Sapphire or TestComplete. The goal is to keep the client within the SAP
+  ecosystem, leveraging their existing free TTA licenses... aiming to secure the deal within Q3 or
+  Q4" — call on Mar 31, 2026 (<a href="https://copilot.clari.com/call/76124d90-5dd6-4d64-aff2-5d402bca1a3b">call</a>).
+- <strong>Why it's competitive risk:</strong> This is an internal Tricentis strategy call, not the customer's
+  own words — the rival preference is inferred, not quoted directly. Flagged anyway because it's
+  the largest EMEA deal in this bucket and names real rivals (Sapphire, TestComplete) actively in
+  play for the account. Keep the client in the SAP ecosystem with TTA before a free-tier ceiling
+  forces the choice.
+- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/76124d90-5dd6-4d64-aff2-5d402bca1a3b">Mar 31, 2026</a></p></div></details><details class="card card--moderate"><summary><span class="card-num">8</span><span class="card-name">University of Wolverhampton</span><span class="card-amount">$32,312</span></summary><div class="card-body"><p><a id="006Po00000vUxeXIAS"></a></p>
+<div class="cross-link">Also flagged in: <a href="slip.html#006Po00000vUxeXIAS">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> J Farmer · <strong>Stage:</strong> 2 - Qualification Status · 251d · New Customer · Tier 3 · Marketing Sourced</li>
+<li><strong>Signal:</strong> deep prior-vendor trial (Leapwork): "drawing comparisons with a previous vendor,
+  Leapwork... A key challenge identified was replicating the deep trial engagement experienced with
+  Leapwork, where they built automated cases and conducted business demos... The next steps involve
+  providing Leapwork documentation to Tosca[,] scheduling a demo" — call on May 14, 2026
+  (<a href="https://copilot.clari.com/call/1f9379fb-9a9a-40e0-8bc2-a6631ee9539c">call</a>).</li>
+<li><strong>Why it's competitive risk:</strong> The customer ran a genuinely deep Leapwork trial and is explicitly
+  asking us to match that depth of engagement — Leapwork's edge is no-code ease for non-technical
+  testers, the university's stated goal ("commercialize testing" across non-technical users). We
+  already have the pricing edge per the customer's own words; the open question is whether our
+  trial experience matches Leapwork's, not price.</li>
+<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/1f9379fb-9a9a-40e0-8bc2-a6631ee9539c">May 14, 2026</a> · <a href="https://copilot.clari.com/call/4a579ecd-b0fd-4b91-bcd1-1ed71493e6b9">Jan 26, 2026</a> · <a href="https://copilot.clari.com/call/99ae6ada-e40e-41ab-b628-e19dcdd447b6">Nov 18, 2025</a></li>
+</ul></div></details></section><section class="geo"><h2 class="geo-head">APAC — none</h2><p class="empty-geo"><p><em>No in-quarter APAC deal (6 candidates) carried a competitor or build-vs-buy signal.</em></p></p></section><section class="geo"><h2 class="geo-head">Public Sector — none</h2><p class="empty-geo"><p><em>The one candidate (CalOptima) names LoadRunner and Selenium — but as a NeoLoad displacement and
+an integration target, not a threat. Its real risk is a BAA/PHI security roadblock (a slip issue,
+not competitive).</em></p></p></section><section class="geo"><h2 class="geo-head">Unassigned — none</h2><p class="empty-geo"><p><em>43 candidates; all hits resolved to incumbent displacement (a win, not a risk), integration
+mentions, or off-topic matches (e.g. Copilot for email summaries).</em></p>
+<hr /></p></section><section class="geo"><h2 class="geo-head">Watch list — large deals we couldn't assess</h2><p class="empty-geo"><p>Most-recent call has a blank summary → no governing evidence. Not counted above.</p>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Geo</th>
+<th style="text-align: right;">NACV</th>
+<th>Latest call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-Mobile USA</td>
+<td>Unassigned</td>
+<td style="text-align: right;">$235,989</td>
+<td>Jul 28, 2026 (blank)</td>
+</tr>
+<tr>
+<td>Optum</td>
+<td>AMS</td>
+<td style="text-align: right;">$182,500</td>
+<td>Jul 22, 2026 (blank)</td>
+</tr>
+<tr>
+<td>BMO Bank of Montreal</td>
+<td>AMS</td>
+<td style="text-align: right;">$182,500</td>
+<td>Jul 22, 2026 (blank)</td>
+</tr>
+<tr>
+<td>SC Johnson &amp; Son</td>
+<td>AMS</td>
+<td style="text-align: right;">$103,741</td>
+<td>Jul 22, 2026 (blank)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Method: 161 in-quarter open opps with a reviewed call → triage flagged 45 for a competitor/DIY
+keyword → 37 excluded on reading the calls (mostly deals where we're <strong>displacing</strong> an incumbent —
+UFT→Tosca, LoadRunner→NeoLoad, ALM→qTest — a win, not a risk) → 8 confirmed.</em></p></p></section></main></body></html>

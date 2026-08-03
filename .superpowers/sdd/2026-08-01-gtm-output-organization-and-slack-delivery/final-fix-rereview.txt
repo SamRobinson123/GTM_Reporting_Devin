@@ -1,0 +1,31 @@
+### fix commit (75ac536..HEAD)
+bec37a6 fix(output): lazy-import markdown so candidate pulls don't need it; declare publish deps
+
+### publish_report.py diff
+diff --git a/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/pipeline/publish_report.py b/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/pipeline/publish_report.py
+index 22cc639..83e3346 100644
+--- a/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/pipeline/publish_report.py	
++++ b/TRICENTIS/Strategic Analytics - Strategic Analytics/Sam Robinson/GTM Reporting SR/pipeline/publish_report.py	
+@@ -4,7 +4,6 @@ candidate data -> output/data/<report>/. Keeps the dashboard's flat pipeline
+ artifacts untouched."""
+ from datetime import datetime
+ from pathlib import Path
+-import markdown
+ from config import OUTPUT   # pipeline/ is already on sys.path for the skill scripts
+ 
+ def _root(out_root): return Path(out_root) if out_root else Path(OUTPUT)
+@@ -25,6 +24,7 @@ a{color:#0645ad;text-decoration:none}
+ """
+ 
+ def _md_to_pdf(markdown_text, pdf_path):
++    import markdown
+     html = ("<html><head><meta charset='utf-8'><style>%s</style></head><body>%s</body></html>"
+             % (_CSS, markdown.markdown(markdown_text, extensions=["tables", "fenced_code"])))
+     try:
+
+### markdown import location now:
+27:    import markdown
+
+### requirements.txt (markdown/playwright lines):
+10:markdown
+11:playwright

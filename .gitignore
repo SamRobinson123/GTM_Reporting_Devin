@@ -1,0 +1,9 @@
+.env
+data/
+output/*
+!output/reports/
+models/
+*.pkl
+__pycache__/
+.ipynb_checkpoints/
+.remember/

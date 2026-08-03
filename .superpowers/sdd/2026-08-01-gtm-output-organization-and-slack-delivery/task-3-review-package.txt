@@ -1,0 +1,13 @@
+### commits (455cc92..HEAD)
+33c3f89 refactor(skills): write candidate JSON under output/data/<report>/
+
+### diff --stat
+ .../scripts/select_competitive_candidates.py       | 206 +++++++++++++++
+ .../scripts/select_slip_candidates.py              | 286 +++++++++++++++++++++
+ 2 files changed, 492 insertions(+)
+
+### grep: the intended edits
+---slip---
+25:Output: output/data/slip/slip_candidates.json  (sorted geo -> NACV desc, capped per geo).
+38:from publish_report import data_path
+42:OUT = data_path('slip', 'slip_candidates.json')
