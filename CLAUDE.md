@@ -3,6 +3,7 @@ A go-to-market pipeline that includes SQL pulls using Synapse, a logistic regres
 
 ## Commands
 - Full pipeline (needs VPN + .env): `python pipeline/run.py`
+- Weekly (Monday) cycle: `python pipeline/weekly.py prep` → run the three `gtm-*-risk-report` skills → `python pipeline/weekly.py brief` (see `.claude/skills/gtm-weekly-cycle/SKILL.md`)
 - Model only, no re-pull (offline): run `notebooks/win_probability.ipynb` (or `jupyter nbconvert --to notebook --execute notebooks/win_probability.ipynb`), then `python pipeline/coverage.py`
 
 ## Conventions
