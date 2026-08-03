@@ -4,6 +4,7 @@ scikit-learn
 joblib
 pyarrow
 pyodbc
+azure-identity
 python-dotenv
 jupyter
 nbconvert

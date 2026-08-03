@@ -21,9 +21,13 @@ python pipeline/weekly.py brief     # dashboard pages + screenshots + one weekly
 
 ## 1. Authenticate first
 
-Synapse needs VPN plus a live `az login`. Check with `az account show` (read-only). If it fails,
-**stop and ask the user** to run `az login` — never fabricate a token and never present stale data
-as fresh. If a pull fails after that, the selectors fall back to their cached candidate JSON; say so
+Synapse needs network reachability (VPN or a firewall rule) plus an AAD credential.
+`pipeline/synapse_auth.py` prefers a service principal from `.env`
+(`AZURE_TENANT_ID` / `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET`) and falls back to `az login`. An
+unattended run must have the service principal — there is nobody to complete an interactive login.
+
+With no service principal set, check `az account show` (read-only) first; if it fails, **stop and
+ask the user** to run `az login` — never fabricate a token and never present stale data as fresh. If a pull fails after that, the selectors fall back to their cached candidate JSON; say so
 explicitly in the brief rather than passing cached data off as live.
 
 ## 2. `python pipeline/weekly.py prep`
