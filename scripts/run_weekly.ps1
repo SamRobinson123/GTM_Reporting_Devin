@@ -3,7 +3,7 @@ Weekly GTM reporting cycle, run locally on Windows where the VPN and `az login` 
 Logs to output\logs\weekly-<date>.log. Schedule it with Task Scheduler -- see the bottom of this file.
 
   .\scripts\run_weekly.ps1             # prep -> the three risk skills (via Claude Code) -> brief
-  .\scripts\run_weekly.ps1 -NoAgent    # prep + brief only; run the three skills yourself
+  .\scripts\run_weekly.ps1 -NoAgent    # prep only; run the three skills and the brief yourself
 #>
 param([switch]$NoAgent)
 
@@ -40,8 +40,13 @@ gtm-competitive-risk-report (publishing empty reports as zero, never skipping on
 if ($NoAgent) {
   Write-Host 'Skipping the judgment stage (-NoAgent). Run the three gtm-*-risk-report skills, then:'
   Write-Host "  $py pipeline\weekly.py brief"
+  Stop-Transcript; exit 0
 } elseif (Get-Command claude -ErrorAction SilentlyContinue) {
   claude -p $prompt
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host 'ABORT: the risk-report stage failed; any existing brief is from an earlier run.'
+    Stop-Transcript; exit 1
+  }
 } else {
   Write-Host 'Claude Code (claude) not found -- the three risk reports need an agent to judge the calls.'
   Write-Host "Run them yourself, then: $py pipeline\weekly.py brief"

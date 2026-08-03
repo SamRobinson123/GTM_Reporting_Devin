@@ -3,7 +3,7 @@
 # Logs to output/logs/weekly-<date>.log. Schedule it with cron/launchd -- see docs at the bottom.
 #
 #   scripts/run_weekly.sh              # prep -> the three risk skills (via Claude Code) -> brief
-#   scripts/run_weekly.sh --no-agent   # prep + brief only; run the three skills yourself
+#   scripts/run_weekly.sh --no-agent   # prep only; run the three skills and the brief yourself
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
@@ -33,7 +33,10 @@ if [ "${1:-}" = "--no-agent" ]; then
   echo "  $PY pipeline/weekly.py brief"
   exit 0
 elif command -v claude >/dev/null 2>&1; then
-  claude -p "$AGENT_PROMPT"
+  claude -p "$AGENT_PROMPT" || {
+    echo "ABORT: the risk-report stage failed; any existing brief is from an earlier run."
+    exit 1
+  }
 else
   echo "Claude Code ('claude') not found -- the three risk reports need an agent to judge the calls."
   echo "Run them yourself, then: $PY pipeline/weekly.py brief"
