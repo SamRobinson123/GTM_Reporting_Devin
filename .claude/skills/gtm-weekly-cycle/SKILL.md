@@ -19,6 +19,11 @@ python pipeline/weekly.py prep      # queries, model, dashboard JSON, candidate 
 python pipeline/weekly.py brief     # dashboard pages + screenshots + one weekly brief
 ```
 
+To run the whole cycle unattended on a machine that already has VPN + `az login`, use
+`scripts/run_weekly.sh` (macOS/Linux) or `scripts\run_weekly.ps1` (Windows): they do stage 2, drive
+stages 3-4 through Claude Code, log to `output/logs/`, and carry the cron / Task Scheduler entry in
+their own comments. Pass `--no-agent` / `-NoAgent` to do the deterministic stages only.
+
 ## 1. Authenticate first
 
 Synapse needs VPN plus a live `az login`. Check with `az account show` (read-only). If it fails,
