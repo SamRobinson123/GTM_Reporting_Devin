@@ -1,21 +1,9 @@
-import struct
 import pandas as pd
-import pyodbc
-from azure.identity import AzureCliCredential
+from synapse_auth import connect
 from config import DATA, EXCLUDED_TEAMS, EXCLUDED_STAGES, PRE_QUARTER_BUFFER_START, SNAP_END, SYNAPSE_CONN_STR
 
-SQL_COPT_SS_ACCESS_TOKEN = 1256   # pyodbc connection attribute for a raw AAD access token
-
-def _token_struct():
-    # Auth comes from `az login` (run once outside this script), not the connection
-    # string's Authentication= keyword — the ODBC driver has no "use the CLI's cached
-    # login" mode, so we fetch the token ourselves and hand it to pyodbc directly.
-    token = AzureCliCredential().get_token('https://database.windows.net/.default').token
-    token_bytes = token.encode('utf-16-le')
-    return struct.pack(f'<I{len(token_bytes)}s', len(token_bytes), token_bytes)
-
 def get_conn():
-    return pyodbc.connect(SYNAPSE_CONN_STR, attrs_before={SQL_COPT_SS_ACCESS_TOKEN: _token_struct()})
+    return connect(SYNAPSE_CONN_STR)
 
 PRODUCT_CASE = """
     CASE

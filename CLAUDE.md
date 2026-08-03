@@ -8,6 +8,7 @@ A go-to-market pipeline that includes SQL pulls using Synapse, a logistic regres
 
 ## Conventions
 - Read `gtm-context/gtm/context/README.md` first — it's the source of truth for all SQL/data contracts.
+- Synapse auth lives in `pipeline/synapse_auth.py`: a service principal (`AZURE_TENANT_ID`/`AZURE_CLIENT_ID`/`AZURE_CLIENT_SECRET` in `.env`) when configured, otherwise the local `az login`. Unattended/scheduled runs need the service principal.
 - `SYNAPSE_CONN_STR` comes from `.env` (loaded via python-dotenv in `config.py`). Never hard-code it or commit `.env`.
 - For autonomous loops, see `gtm-context/gtm/context/loops/loop-engineering.md`.
 - when responding in the terminal keep responses 3-5 sentences

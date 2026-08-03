@@ -8,9 +8,10 @@ only the DB access and the opp_notes parsing every skill needs.
 Scope: open opportunities whose CloseDate is in the CURRENT fiscal quarter with >=1 reviewed call
 (same scope every risk skill uses). Falls back to the cached JSON if the live pull fails.
 """
-import json, re, struct, sys, datetime as dt
+import json, re, sys, datetime as dt
 from pathlib import Path
-import pandas as pd, pyodbc
+import pandas as pd
+from synapse_auth import connect
 
 ROOT = Path(__file__).resolve().parent.parent   # pipeline/.. = repo root
 sys.path.insert(0, str(ROOT / 'pipeline'))
@@ -61,14 +62,8 @@ def _opp_notes(row_get):
     notes['next_steps_log'] = _parse_history(notes.get('next_steps_history'))
     return notes
 
-def _token():
-    from azure.identity import AzureCliCredential   # process_timeout=60: default 10s is flaky here
-    t = AzureCliCredential(process_timeout=60).get_token('https://database.windows.net/.default').token
-    b = t.encode('utf-16-le')
-    return struct.pack(f'<I{len(b)}s', len(b), b)
-
 def _conn(cs):
-    return pyodbc.connect(cs, attrs_before={1256: _token()})
+    return connect(cs)
 
 CALLS_SQL = """
 SELECT cr.call_review_id, ct.call_time, cr.opp_id, cr.review_page_url, ct.summary,

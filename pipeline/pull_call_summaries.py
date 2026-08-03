@@ -11,10 +11,9 @@ opp's current state, and stage logic already has an authoritative source
 (tables/opportunity.md's StageName) that this pull must not shadow.
 """
 import re
-import pyodbc
 import pandas as pd
 from config import CALL_SUMMARIES_CSV, SYNAPSE_CONN_STR
-from pull import SQL_COPT_SS_ACCESS_TOKEN, _token_struct
+from synapse_auth import connect
 
 def _serverless_conn_str(database='AIDatabase'):
     cs = re.sub(r'(Server=(?:tcp:)?)([\w-]+)(\.sql\.azuresynapse\.net)', r'\1\2-ondemand\3', SYNAPSE_CONN_STR, flags=re.I)
@@ -22,7 +21,7 @@ def _serverless_conn_str(database='AIDatabase'):
     return cs
 
 def get_serverless_conn():
-    return pyodbc.connect(_serverless_conn_str(), attrs_before={SQL_COPT_SS_ACCESS_TOKEN: _token_struct()})
+    return connect(_serverless_conn_str())
 
 CALL_SUMMARY_SQL = """
 SELECT

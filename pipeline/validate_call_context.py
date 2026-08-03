@@ -11,22 +11,14 @@ Two failure modes this guards against:
 
 Run: python pipeline/validate_call_context.py   (needs VPN + az login; ~2-4 min)
 """
-import struct, sys
-import pandas as pd, pyodbc
-from azure.identity import AzureCliCredential
+import sys
+import pandas as pd
+from synapse_auth import connect
 from config import SYNAPSE_CONN_STR
 from pull_call_summaries import _serverless_conn_str
 
-SQL_TOKEN_ATTR = 1256
-
-def _token():
-    # process_timeout=60: the default 10s AzureCli subprocess timeout is flaky here.
-    t = AzureCliCredential(process_timeout=60).get_token('https://database.windows.net/.default').token
-    b = t.encode('utf-16-le')
-    return struct.pack(f'<I{len(b)}s', len(b), b)
-
 def _conn(cs):
-    return pyodbc.connect(cs, attrs_before={SQL_TOKEN_ATTR: _token()})
+    return connect(cs)
 
 CALLS_SQL = """
 SELECT cr.call_review_id, ct.call_time, cr.opp_id,
