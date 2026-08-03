@@ -12,10 +12,10 @@ from capture_dashboard import PAGE_TITLES, data_uri
 from render_dashboard import (_CSS, _TITLES, _TAGLINES, _dominant_severity, _headline,
                               _render_report_main, _top_risk_deals, _MONEY, _DEALCOUNT, _SEV_LABEL)
 
-# latest/<stem>.md for each report key. slip publishes two scrutiny levels; the strict one is the
-# brief's slip section and the broad one rides along as an extra section.
+# latest/<stem>.md for each report key. slip publishes two scrutiny levels; the brief's slip
+# section uses the broad one (includes implicit slips, strict is a subset).
 REPORT_FILES = {
-    'slip': ('slip', 'slip_strict'),
+    'slip': ('slip', 'slip_broad'),
     'loss': ('loss', 'loss'),
     'competitive': ('competitive', 'competitive_risk'),
 }

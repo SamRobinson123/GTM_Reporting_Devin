@@ -1,37 +1,29 @@
-Subject: Slip-Risk (STRICT) — 1 in-quarter deal ($73,500) the calls & notes say won't close this quarter (Q3 FY26)
+Subject: Slip-Risk (STRICT) — 0 in-quarter deals ($0) the calls say won't close this quarter (Q3 FY26)
 
 Hi team,
 
-Every open deal dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) whose **calls** or **AE next-steps notes** say the customer will close later. Each deal below splits its **Call rationale** and **Notes rationale** — with the specific note field and date, and enough call context to show who said what — so you can see exactly where the slip signal comes from. The **Verdict** is tagged *from calls / from notes / from both*.
-This is the **strict** list: only deals where the **customer** explicitly conveyed a later close. Trustworthy at a glance.
-Total NACV at risk of slipping out of the quarter: **$73,500**.
-Data as of Aug 2, 2026 (freshly pulled). Deals under $5k NACV are omitted from both reports for materiality.
+Every open deal dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) whose calls say the customer will close later. This is the high-scrutiny cut — only deals where the customer explicitly stated a later close. Total NACV at risk of slipping out of the quarter: **$0**.
 
-## AMS — 1 deal, $73,500
+Data as of 2026-08-03 (freshly pulled this session via `pipeline/weekly.py prep`; candidate selection re-run and reused that same pull — see the broad report for the freshness note in full).
 
-### 1. The Boeing Company — 006Po00001EE5s7IAD · $73,500 · dated to close Aug 7, 2026
-- **AE:** M Beauvais · **Stage:** 5 - Negotiation / Business Procurement · 106d · Professional Services · Tier 1 · Sales Sourced
-- **Call rationale:** _none_ — no later-timeframe signal in the calls (newest Jul 15).
-- **Notes rationale:** "Mark spoke with Joe, this is coming in next quarter" — **sa_next_steps**, Jun 30, 2026.
--    "Funding approved going though procurement" — **manager_notes**, Jul 22, 2026.
-- **Verdict** **· from notes:** Mark (Tricentis SA) recorded a direct conversation with Joe, the Boeing stakeholder, who told him the services deal is coming next quarter — the only deal here with an explicit, customer-sourced later-close statement.
-- **Note:** The newer manager note ("funding approved, going through procurement") shows movement, but doesn't contradict the stated next-quarter timing — it just describes the procurement step now underway.
-- **Calls:** [Jul 15](https://copilot.clari.com/call/2b14a60b-c1c5-491d-b34b-10ec21e44e87)
+## AMS — 0 deals, $0
+_No in-quarter deals flagged at this scrutiny level. Several deals carry soft/implicit slip signals (POC delays, unstarted security or procurement gates, pending budget cycles) — see the broad report._
 
-## EMEA — none
-_No EMEA deal flagged at this scrutiny level._
+## EMEA — 0 deals, $0
+_No in-quarter deals flagged at this scrutiny level._
 
-## APAC — none
-_No APAC deal flagged at this scrutiny level._
+## APAC — 0 deals, $0
+_No in-quarter deals flagged at this scrutiny level._
 
-## Public Sector — none
-_No Public Sector deal flagged at this scrutiny level._
+## Public Sector — 0 deals, $0
+_No in-quarter deals flagged at this scrutiny level._
 
-## Unassigned (unmapped territory) — none
-_No Unassigned deal flagged at this scrutiny level._
+## Unassigned (unmapped territory) — 0 deals, $0
+_No in-quarter deals flagged at this scrutiny level._
 
 ## Watch list — large in-quarter deals that could not be assessed
-_DWS Beteiligungs GmbH (EMEA) — $123,940, closes Sep 25, 2026 — no next-steps notes on file and the only call is from Mar 31, 2026 (5 months stale); no governing evidence to judge. Not counted above._
+_None. Every open in-quarter candidate with at least one reviewed call had a most-recent call and/or opp_notes entry with enough content to make a judgment call this run._
 
----
-_Source split: 1 from notes. Method: 158 in-quarter open opps with a reviewed call → triaged on later-timeframe language in calls (25) and in AE notes (20), plus every no-hit deal ≥ $75k read for an implicit gate. Most-recent evidence governs; internally-authored notes flag implicit slips, not strict ones._
+## Note on this run
+
+Across the 158 open in-quarter candidates with reviewed calls (93 AMS, 17 EMEA, 5 APAC, 1 Public Sector, 42 Unassigned), no deal this run had a call or note where the *customer* explicitly stated a later close date or fiscal-year gate. Several deals had a customer discussing a **possible** later timeline that had not been decided (e.g., Astellas evaluating budget "versus waiting for next fiscal year," Amgen's earlier "mid-2027" deployment note contradicted by more recent progress notes) — these fell short of the strict bar and are excluded here for the same reason they're excluded from the broad report or included there as `implicit`. See `slip_risk_report_broad_2026-08-03.md` for the fuller, implicit-inclusive list (19 deals, $1,922,827).

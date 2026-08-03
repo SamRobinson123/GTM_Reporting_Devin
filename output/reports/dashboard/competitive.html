@@ -86,6 +86,7 @@ main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
 .card summary:hover{background:rgba(35,64,92,.04)}
 .card-num{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
 .card-name{font-family:"Fraunces",Georgia,serif;font-size:1.15em;flex:1;min-width:0}
+.card-oid{display:block;font-size:.68em;color:var(--weak);letter-spacing:.02em;margin-top:.15em}
 .card-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0}
 .card-body{padding:0 1.2em 1.4em 3.8em;font-size:.95em}
 .card-body p{margin:.5em 0}
@@ -103,146 +104,118 @@ main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
   .card-body{padding-left:1.2em}
 }
 </style></head>
-<body><header class="masthead"><div class="eyebrow"><span>Tricentis GTM · Confidential</span><span>Aug 03, 2026</span></div><h1 class="wordmark">The Risk Brief</h1><nav class="tabs"><a class="tab" href="index.html">Overview</a><a class="tab" href="slip.html">Slip-Risk</a><a class="tab" href="loss.html">Loss-Risk</a><a class="tab tab--active" href="competitive.html">Competitive-Risk</a></nav></header><main><p class="lead"><p>Open deals dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) where the calls show the customer
-weighing a competitor. Total NACV exposed: <strong>$1,003,252</strong> — all competitor threats, zero
-build-in-house this quarter. Data as of Jul 30, 2026 (freshly pulled).</p></p><section class="geo"><h2 class="geo-head">AMS — 6 deals, $847,000</h2><details class="card card--moderate"><summary><span class="card-num">1</span><span class="card-name">Home Depot Store Support, Inc.</span><span class="card-amount">$455,500</span></summary><div class="card-body"><p><a id="006Po000011vlFdIAI"></a>
-- <strong>AE:</strong> M Fullenwider · <strong>Stage:</strong> 4 - Technical Evaluation · 103d · Expansion · Tier 1 · Marketing Sourced
-- <strong>Signal:</strong> rival product gap (NeoLoad → k6): "Natarajan highlighted the need for specific
-  features, including debugging capabilities and multi-zone support, which are crucial for their
-  operations... The conversation also touched on the challenges faced by developers due to missing
-  features, leading to a potential shift towards alternative tools like K6. The team agreed to
-  schedule follow-up sessions to delve deeper into the cloud strategy and Ascode features" — call
-  on Dec 19, 2025 (<a href="https://copilot.clari.com/call/7ab206a0-618a-4e30-a315-3845d608ae15">call</a>).
-- <strong>Why it's competitive risk:</strong> This is churn risk on a live NeoLoad expansion, driven by a
-  concrete feature gap (debugging, multi-zone) rather than price — a product-fit problem, not a
-  sales pitch to counter. k6 is the fastest-rising performance-testing rival and both NeoLoad and
-  LoadRunner are ceding share to it industry-wide.
-- <strong>Watch:</strong> This is our single largest exposure this quarter, but it rests on one call now over
-  seven months old with no newer evidence either way — confirm current status with the account
-  team before treating this as live.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/7ab206a0-618a-4e30-a315-3845d608ae15">Dec 19, 2025</a></p></div></details><details class="card card--strong"><summary><span class="card-num">2</span><span class="card-name">Suncor Energy</span><span class="card-amount">$180,000</span></summary><div class="card-body"><p><a id="006Po00000yhEUzIAM"></a></p>
+<body><header class="masthead"><div class="eyebrow"><span>Tricentis GTM · Confidential</span><span>Aug 03, 2026</span></div><h1 class="wordmark">The Risk Brief</h1><nav class="tabs"><a class="tab" href="index.html">Overview</a><a class="tab" href="slip.html">Slip-Risk</a><a class="tab" href="loss.html">Loss-Risk</a><a class="tab tab--active" href="competitive.html">Competitive-Risk</a></nav></header><main><p class="lead"><p>Open deals dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) where the calls show the customer weighing a
+<strong>competitor</strong>. Total NACV exposed: <strong>$921,652</strong> (7 competitor / 0 build-in-house — no DIY signal survived
+a read of the actual call). Data as of 2026-08-03 (freshly pulled this session).</p></p><section class="geo"><h2 class="geo-head">AMS — 5 deals, $765,400</h2><details class="card card--moderate"><summary><span class="card-num">1</span><span class="card-name">Home Depot Store Support, Inc.<span class="card-oid mono">006Po000011vlFdIAI</span></span><span class="card-amount">$455,500</span></summary><div class="card-body"><p><a id="006Po000011vlFdIAI"></a>
+- <strong>AE:</strong> M Fullenwider · <strong>Stage:</strong> 4 - Technical Evaluation · 107d · Expansion · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> performance-testing gap (<strong>k6</strong> → <strong>NeoLoad</strong>): the account team's own call notes a
+  "potential shift towards alternative tools like K6" after Natarajan (Home Depot) pressed for missing
+  debugging capabilities and multi-zone support that NeoLoad doesn't yet have — call on
+  Dec 19, 2025 (<a href="https://copilot.clari.com/call/7ab206a0-618a-4e30-a315-3845d608ae15">call</a>).
+- <strong>Why it's competitive risk:</strong> k6 is the fastest-rising perf challenger and both LoadRunner and NeoLoad
+  are ceding share to it; a large, technical account voicing a feature gap is exactly the profile that
+  slips to k6 if the roadmap items don't land. Counter with the MCP/agentic analysis roadmap and
+  enterprise-protocol/SAP depth k6 lacks — but the missing features need a committed date.
+- <strong>Watch:</strong> single call carries the signal; only 1 call visible in this pull for this opp — confirm
+  nothing newer has closed the gap before forecasting this at risk.
+- <strong>Calls:</strong> Dec 19, 2025 (<a href="https://copilot.clari.com/call/7ab206a0-618a-4e30-a315-3845d608ae15">call</a>)</p></div></details><details class="card card--strong"><summary><span class="card-num">2</span><span class="card-name">Suncor Energy<span class="card-oid mono">006Po00000yhEUzIAM</span></span><span class="card-amount">$180,000</span></summary><div class="card-body"><p><a id="006Po00000yhEUzIAM"></a></p>
 <div class="cross-link">Also flagged in: <a href="loss.html#006Po00000yhEUzIAM">Loss-Risk</a></div>
 <ul>
-<li><strong>AE:</strong> B Rooke · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 255d · Expansion · Tier 1 · Partner Sourced</li>
-<li><strong>Signal:</strong> competitor selection (Monte Carlo): "Bradley Rooke sought feedback from Terry Lays
-  regarding Trisanus's recent loss in a vendor selection process. Terry appreciated Trisanus's
-  professionalism but highlighted that their offering lacked an integrated observability feature
-  and was not mature enough for their current needs. The competitor, Monte Carlo, provided a
-  consumption-based pricing model, which was more appealing for their budget constraints... Lauren
-  Mulrooney added that Trisanus scored higher in vendor presentations, indicating strong
-  performance despite the loss" — call on Mar 6, 2026
+<li><strong>AE:</strong> B Rooke · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 259d · Expansion · Tier 1 · Partner Sourced</li>
+<li><strong>Signal:</strong> data-observability loss (<strong>Monte Carlo</strong> → <strong>Data Integrity</strong>): the most recent call is the
+  account team debriefing an actual loss — "Terry appreciated Tricentis's professionalism but highlighted
+  that their offering lacked an integrated observability feature and was not mature enough for their
+  current needs. The competitor, Monte Carlo, provided a consumption-based pricing model, which was more
+  appealing for their budget constraints." — call on Mar 6, 2026
   (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>).</li>
-<li><strong>Why it's competitive risk:</strong> The customer directly told us they selected Monte Carlo, citing an
-  observability gap (we do data <em>testing</em>, Monte Carlo does <em>monitoring</em>) and a more flexible,
-  consumption-based price. This same opportunity is also on this quarter's <strong>Loss-Risk</strong> report at
-  the higher bar (a stated loss, not just an evaluation) — see there for the full write-up.</li>
-<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">Mar 6, 2026</a> · <a href="https://copilot.clari.com/call/33e241be-68e1-4870-a6b3-84b52569fc03">Feb 26, 2026</a> · <a href="https://copilot.clari.com/call/621a0646-b9f3-463d-95a4-04d4f96ec45f">Dec 9, 2025</a></li>
-</ul></div></details><details class="card card--weak"><summary><span class="card-num">3</span><span class="card-name">Cisco Systems, Inc.</span><span class="card-amount">$81,600</span></summary><div class="card-body"><p><a id="006Po00000rMxu9IAC"></a>
-- <strong>AE:</strong> G Campbell · <strong>Stage:</strong> 3 - Executive Presentation · 232d · New Customer · Tier 1 · Marketing Sourced
-- <strong>Signal:</strong> in-house RPA comparison (UiPath): "the ongoing POC for UiPath Cloud and its
-  comparison with Tricentis products... Tricentis scored higher in some areas" — call on Jan 9, 2026
-  (<a href="https://copilot.clari.com/call/c72a59fe-e036-4bed-98ba-f870e5a46966">call</a>).
-- <strong>Why it's competitive risk:</strong> UiPath is Cisco's existing RPA platform, and the internal pitch is
-  "consolidate testing into what we already own" — a real substitution threat even though we
-  scored higher in the bake-off. Every call since (Mar–Jun 2026) has moved on to qTest onboarding
-  and support, with nothing reopening the UiPath comparison — flagged for visibility, not urgency.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/e01ec629-7348-4747-8cb5-1c58b8c96e9d">Jun 2, 2026</a> · <a href="https://copilot.clari.com/call/5ede876d-121c-4299-9979-41d6ec6b2a53">May 19, 2026</a> · <a href="https://copilot.clari.com/call/c72a59fe-e036-4bed-98ba-f870e5a46966">Jan 9, 2026</a> <em>(+15 more)</em></p></div></details><details class="card card--moderate"><summary><span class="card-num">4</span><span class="card-name">Costco Wholesale Corporation</span><span class="card-amount">$69,600</span></summary><div class="card-body"><p><a id="006Po00000uq4dZIAQ"></a>
-- <strong>AE:</strong> J Frankel · <strong>Stage:</strong> 1 - Discovery · 288d · Expansion · Tier 1 · Marketing Sourced
-- <strong>Signal:</strong> live 3-way tool eval (Worksoft / UFT): "Ankush, Nicole, and Valerie from GPS outlined
-  their current use of Renorex and interest in evaluating Tosca, Worksoft, and UFT for test
-  automation. They discussed their priority applications, focusing on SAP HCM, followed by Fiori
-  apps and SuccessFactors... Stephen and Josh from Tricentis provided insights into Tosca's
-  integration capabilities with ALM" — call on Jan 6, 2026
+<li><strong>Why it's competitive risk:</strong> this is the exact Monte Carlo wedge from the threat profile — they win on
+  integrated observability + consumption pricing where we sell validation-in-the-pipeline. The account
+  stays open (stage 5, still forecast to close this quarter) but the stated reason for a related loss is
+  price/feature, and nothing newer in the call history resolves it.</li>
+<li><strong>Do:</strong> confirm with Bradley Rooke whether this specific opp is the vendor-selection loss talked about,
+  or a separate parallel motion — the forecast stage doesn't match a "loss" framing and needs reconciling
+  before next commit review.</li>
+<li><strong>Calls:</strong> Mar 6, 2026 (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>) ·
+  Feb 26, 2026 (<a href="https://copilot.clari.com/call/33e241be-68e1-4870-a6b3-84b52569fc03">call</a>) ·
+  Dec 9, 2025 (<a href="https://copilot.clari.com/call/621a0646-b9f3-463d-95a4-04d4f96ec45f">call</a>)</li>
+</ul></div></details><details class="card card--moderate"><summary><span class="card-num">3</span><span class="card-name">Costco Wholesale Corporation (GPS)<span class="card-oid mono">006Po00000uq4dZIAQ</span></span><span class="card-amount">$69,600</span></summary><div class="card-body"><p><a id="006Po00000uq4dZIAQ"></a>
+- <strong>AE:</strong> J Frankel · <strong>Stage:</strong> 1 - Discovery · 292d · Expansion · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> SAP automation bake-off (<strong>Worksoft</strong>, <strong>UFT</strong> → <strong>Tosca</strong>): "Ankush, Nicole, and Valerie
+  from GPS outlined their current use of Renorex and interest in evaluating Tosca, Worksoft, and UFT for
+  test automation," prioritizing SAP HCM, then Fiori and SuccessFactors — call on Jan 6, 2026
   (<a href="https://copilot.clari.com/call/269ec3ca-2f0f-41d8-80f4-8a9724ca35b9">call</a>).
-- <strong>Why it's competitive risk:</strong> This is a live, unresolved 3-way SAP-automation evaluation —
-  Worksoft is the classic SI/procurement-pushed alternative here. Still early (Discovery, 288 days
-  in stage), so there's time to get ahead of an SI preference with the unified-platform and Cloud
-  ALM story before a shortlist forms.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/269ec3ca-2f0f-41d8-80f4-8a9724ca35b9">Jan 6, 2026</a> · <a href="https://copilot.clari.com/call/f7760aff-e09a-4bc0-8795-39286323f64a">Dec 10, 2025</a> · <a href="https://copilot.clari.com/call/8d79c085-ae33-4bae-918c-475dd411502f">Dec 3, 2025</a> <em>(+6 more)</em></p></div></details><details class="card card--weak"><summary><span class="card-num">5</span><span class="card-name">Covista Inc</span><span class="card-amount">$49,500</span></summary><div class="card-body"><p><a id="006Po000014I2ADIA0"></a>
-- <strong>AE:</strong> B Ross · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 58d · New Customer · Tier 3 · Sales Sourced
-- <strong>Signal:</strong> pricing benchmark (UiPath): "the broader capabilities of Tosca beyond AI credits,
-  emphasizing its value in automation and maintainability compared to Selenium and manual testing"
-  — call on Jun 16, 2026 (<a href="https://copilot.clari.com/call/80c24a0d-916c-4b81-bc84-a68f9f1fa782">call</a>),
-  following an Apr 29 call where the customer "requested updated quotes with potential multi-year
-  discounts" while benchmarking against UiPath.
-- <strong>Why it's competitive risk:</strong> The customer used UiPath as a pricing lever in April, but by June
-  the conversation had moved to a Master Service Agreement on hold purely for the customer's own
-  fiscal-year-end budget freeze — we're winning this one. The live risk is the budget pause, not
-  UiPath; hold firm on TCO rather than racing pricing to the bottom.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/80c24a0d-916c-4b81-bc84-a68f9f1fa782">Jun 16, 2026</a> · <a href="https://copilot.clari.com/call/286dc4f8-0021-4ef9-aa6b-f2ec17779aaa">May 29, 2026</a> · <a href="https://copilot.clari.com/call/102dd8f8-0787-42df-bec2-51c6ad5d4a80">Apr 29, 2026</a> <em>(+14 more)</em></p></div></details><details class="card card--weak"><summary><span class="card-num">6</span><span class="card-name">Xcel Energy</span><span class="card-amount">$10,800</span></summary><div class="card-body"><p><a id="006Po000018p7aDIAQ"></a>
-- <strong>AE:</strong> B Ross · <strong>Stage:</strong> 3 - Executive Presentation · 113d · Expansion · Tier 1 · Marketing Sourced
-- <strong>Signal:</strong> value objection (Xray): "raised questions about Qtest's value compared to X-ray,
-  particularly in terms of reporting and test management" — call on Mar 23, 2026
+- <strong>Why it's competitive risk:</strong> Worksoft is the classic SAP rival, often SI-pushed, and UFT is the
+  legacy incumbent this team is still running — a genuine three-way bake-off for the GPS business unit,
+  distinct from Costco's existing Tosca footprint elsewhere. Counter with one-platform (test + change-
+  impact) and Cloud ALM integration Worksoft/UFT can't match.
+- <strong>Watch:</strong> discovery-stage, 292 days old, and every call since Jan 6 has moved to unrelated existing-
+  Tosca support topics (Docusnapper, China deployment) with no follow-up on the bake-off outcome — may be
+  stalled rather than actively contested; confirm status before treating as hot.
+- <strong>Calls:</strong> Jan 6, 2026 (<a href="https://copilot.clari.com/call/269ec3ca-2f0f-41d8-80f4-8a9724ca35b9">call</a>) ·
+  Dec 10, 2025 (<a href="https://copilot.clari.com/call/f7760aff-e09a-4bc0-8795-39286323f64a">call</a>) ·
+  Dec 3, 2025 (<a href="https://copilot.clari.com/call/8d79c085-ae33-4bae-918c-475dd411502f">call</a>) <em>(+4 more)</em></p></div></details><details class="card card--moderate"><summary><span class="card-num">4</span><span class="card-name">Covista Inc<span class="card-oid mono">006Po000014I2ADIA0</span></span><span class="card-amount">$49,500</span></summary><div class="card-body"><p><a id="006Po000014I2ADIA0"></a>
+- <strong>AE:</strong> B Ross · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 62d · New Customer · Tier 3 · Sales Sourced
+- <strong>Signal:</strong> UI-automation bake-off (<strong>UiPath</strong> → <strong>Tosca</strong>): "the extension of licenses for Tosca and
+  UiPath, which have been extended to May 1st to facilitate internal comparisons and the development of a
+  success matrix," and "the client expressed a need for competitive pricing to compare against UiPath" —
+  calls on Apr 17 and Apr 29, 2026
+  (<a href="https://copilot.clari.com/call/bc795da6-e3ab-4c97-b64f-86c21563328a">call</a>).
+- <strong>Why it's competitive risk:</strong> UiPath is the most dangerous consolidation play when it's already in the
+  building — the pitch is "we already own the automation platform, why add Tosca." Covista is running a
+  formal side-by-side with a success matrix, which is a real evaluation, not a glance. Counter with
+  testing depth, model-based maintainability, and governance — RPA isn't purpose-built testing.
+- <strong>Watch:</strong> the most recent call (Jun 16, 2026) has shifted to a credit/budget pause tied to FY close,
+  with no fresh mention of the UiPath comparison outcome — confirm whether the bake-off resolved in our
+  favor before the pause, or is still open.
+- <strong>Calls:</strong> Jun 16, 2026 (<a href="https://copilot.clari.com/call/80c24a0d-916c-4b81-bc84-a68f9f1fa782">call</a>) ·
+  May 29, 2026 (<a href="https://copilot.clari.com/call/286dc4f8-0021-4ef9-aa6b-f2ec17779aaa">call</a>) ·
+  May 20, 2026 (<a href="https://copilot.clari.com/call/895200f3-caf3-4c7e-b0d5-a19c0c05aad9">call</a>) <em>(+8 more)</em></p></div></details><details class="card card--weak"><summary><span class="card-num">5</span><span class="card-name">Xcel Energy<span class="card-oid mono">006Po000018p7aDIAQ</span></span><span class="card-amount">$10,800</span></summary><div class="card-body"><p><a id="006Po000018p7aDIAQ"></a>
+- <strong>AE:</strong> B Ross · <strong>Stage:</strong> 3 - Executive Presentation · 117d · Expansion · Tier 1 · Marketing Sourced
+- <strong>Signal:</strong> test-management value objection (<strong>Xray</strong> → <strong>qTest</strong>): "Kyle raised questions about
+  Qtest's value compared to X-ray, particularly in terms of reporting and test management," which led the
+  team to run a dedicated Qtest-vs-Xray comparison deck — calls on Nov 14, 2025 and Mar 23, 2026
   (<a href="https://copilot.clari.com/call/ae47e35a-e1b9-4357-828c-60d1bb003ac2">call</a>).
-- <strong>Why it's competitive risk:</strong> Xray is the standard qTest objection (Jira-native, cheaper) and no
-  later call resolves it, though the account has since moved on to unrelated Live Compare work —
-  small NACV and low urgency, but worth a governance/single-source-of-truth counter next touch.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/7f3aec56-4be8-47b0-9586-a5c167aaabd8">Jun 24, 2026</a> · <a href="https://copilot.clari.com/call/ae47e35a-e1b9-4357-828c-60d1bb003ac2">Mar 23, 2026</a> · <a href="https://copilot.clari.com/call/c35aad2c-dbab-4d0d-b55b-d3e659c5a3e1">Feb 26, 2026</a> <em>(+7 more)</em></p></div></details></section><section class="geo"><h2 class="geo-head">EMEA — 2 deals, $156,252</h2><details class="card card--weak"><summary><span class="card-num">7</span><span class="card-name">DWS Beteiligungs GmbH</span><span class="card-amount">$123,940</span></summary><div class="card-body"><p><a id="006Po00001El5rhIAB"></a>
-- <strong>AE:</strong> A Rahbar-Nia · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 35d · Expansion · Tier 1 · Marketing Sourced
-- <strong>Signal:</strong> internal retention strategy naming rivals: "a strategic approach to retain a client
-  (Fraport) by offering an integrated SAP test automation solution (TTA) instead of third-party
-  alternatives like Sapphire or TestComplete. The goal is to keep the client within the SAP
-  ecosystem, leveraging their existing free TTA licenses... aiming to secure the deal within Q3 or
-  Q4" — call on Mar 31, 2026 (<a href="https://copilot.clari.com/call/76124d90-5dd6-4d64-aff2-5d402bca1a3b">call</a>).
-- <strong>Why it's competitive risk:</strong> This is an internal Tricentis strategy call, not the customer's
-  own words — the rival preference is inferred, not quoted directly. Flagged anyway because it's
-  the largest EMEA deal in this bucket and names real rivals (Sapphire, TestComplete) actively in
-  play for the account. Keep the client in the SAP ecosystem with TTA before a free-tier ceiling
-  forces the choice.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/76124d90-5dd6-4d64-aff2-5d402bca1a3b">Mar 31, 2026</a></p></div></details><details class="card card--moderate"><summary><span class="card-num">8</span><span class="card-name">University of Wolverhampton</span><span class="card-amount">$32,312</span></summary><div class="card-body"><p><a id="006Po00000vUxeXIAS"></a>
-- <strong>AE:</strong> J Farmer · <strong>Stage:</strong> 2 - Qualification Status · 251d · New Customer · Tier 3 · Marketing Sourced
-- <strong>Signal:</strong> deep prior-vendor trial (Leapwork): "drawing comparisons with a previous vendor,
-  Leapwork... A key challenge identified was replicating the deep trial engagement experienced with
-  Leapwork, where they built automated cases and conducted business demos... The next steps involve
-  providing Leapwork documentation to Tosca[,] scheduling a demo" — call on May 14, 2026
-  (<a href="https://copilot.clari.com/call/1f9379fb-9a9a-40e0-8bc2-a6631ee9539c">call</a>).
-- <strong>Why it's competitive risk:</strong> The customer ran a genuinely deep Leapwork trial and is explicitly
-  asking us to match that depth of engagement — Leapwork's edge is no-code ease for non-technical
-  testers, the university's stated goal ("commercialize testing" across non-technical users). We
-  already have the pricing edge per the customer's own words; the open question is whether our
-  trial experience matches Leapwork's, not price.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/1f9379fb-9a9a-40e0-8bc2-a6631ee9539c">May 14, 2026</a> · <a href="https://copilot.clari.com/call/4a579ecd-b0fd-4b91-bcd1-1ed71493e6b9">Jan 26, 2026</a> · <a href="https://copilot.clari.com/call/99ae6ada-e40e-41ab-b628-e19dcdd447b6">Nov 18, 2025</a></p></div></details></section><section class="geo"><h2 class="geo-head">APAC — none</h2><p class="empty-geo"><p><em>No in-quarter APAC deal (6 candidates) carried a competitor or build-vs-buy signal.</em></p></p></section><section class="geo"><h2 class="geo-head">Public Sector — none</h2><p class="empty-geo"><p><em>The one candidate (CalOptima) names LoadRunner and Selenium — but as a NeoLoad displacement and
-an integration target, not a threat. Its real risk is a BAA/PHI security roadblock (a slip issue,
-not competitive).</em></p></p></section><section class="geo"><h2 class="geo-head">Unassigned — none</h2><p class="empty-geo"><p><em>43 candidates; all hits resolved to incumbent displacement (a win, not a risk), integration
-mentions, or off-topic matches (e.g. Copilot for email summaries).</em></p>
-<hr /></p></section><section class="geo"><h2 class="geo-head">Watch list — large deals we couldn't assess</h2><p class="empty-geo"><p>Most-recent call has a blank summary → no governing evidence. Not counted above.</p>
-<table>
-<thead>
-<tr>
-<th>Account</th>
-<th>Geo</th>
-<th style="text-align: right;">NACV</th>
-<th>Latest call</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>T-Mobile USA</td>
-<td>Unassigned</td>
-<td style="text-align: right;">$235,989</td>
-<td>Jul 28, 2026 (blank)</td>
-</tr>
-<tr>
-<td>Optum</td>
-<td>AMS</td>
-<td style="text-align: right;">$182,500</td>
-<td>Jul 22, 2026 (blank)</td>
-</tr>
-<tr>
-<td>BMO Bank of Montreal</td>
-<td>AMS</td>
-<td style="text-align: right;">$182,500</td>
-<td>Jul 22, 2026 (blank)</td>
-</tr>
-<tr>
-<td>SC Johnson &amp; Son</td>
-<td>AMS</td>
-<td style="text-align: right;">$103,741</td>
-<td>Jul 22, 2026 (blank)</td>
-</tr>
-</tbody>
-</table>
+- <strong>Why it's competitive risk:</strong> Xray is the dominant qTest objection ("why pay when it's in Jira
+  already"). Here the objection is answered head-on with a direct comparison, and the deal has since moved
+  forward to SIT training with 200+ participants — reads as resolved, but the small NACV and thin evidence
+  keep this at Weak.
+- <strong>Calls:</strong> Jun 24, 2026 (<a href="https://copilot.clari.com/call/7f3aec56-4be8-47b0-9586-a5c167aaabd8">call</a>) ·
+  Jun 10, 2026 (<a href="https://copilot.clari.com/call/bd129858-8106-4a4f-a132-c3228391a4b0">call</a>) ·
+  Mar 23, 2026 (<a href="https://copilot.clari.com/call/ae47e35a-e1b9-4357-828c-60d1bb003ac2">call</a>) <em>(+5 more)</em></p></div></details></section><section class="geo"><h2 class="geo-head">EMEA — 2 deals, $156,252</h2><details class="card card--moderate"><summary><span class="card-num">1</span><span class="card-name">DWS Beteiligungs GmbH (Fraport)<span class="card-oid mono">006Po00001El5rhIAB</span></span><span class="card-amount">$123,940</span></summary><div class="card-body"><p><a id="006Po00001El5rhIAB"></a></p>
+<div class="cross-link">Also flagged in: <a href="slip.html#006Po00001El5rhIAB">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> A Rahbar-Nia · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 39d · Expansion · Tier 1 · Marketing Sourced</li>
+<li><strong>Signal:</strong> SAP automation retention play (<strong>TestComplete</strong>, <strong>Sapphire</strong> → <strong>Tosca</strong>): "a strategic
+  approach to retain a client (Fraport) by offering an integrated SAP test automation solution (TTA)
+  instead of third-party alternatives like Sapphire or TestComplete," leveraging Fraport's existing free
+  TTA licenses to build a foundation before they'd need to upgrade — call on Mar 31, 2026
+  (<a href="https://copilot.clari.com/call/76124d90-5dd6-4d64-aff2-5d402bca1a3b">call</a>).</li>
+<li><strong>Why it's competitive risk:</strong> the account's own framing is defensive ("retain a client") against named
+  third-party alternatives, which means Fraport is actively weighing options outside the SAP ecosystem.
+  Counter is staying inside the SAP-native TTA/Cloud ALM path before a competitor gets a foothold.</li>
+<li><strong>Calls:</strong> Mar 31, 2026 (<a href="https://copilot.clari.com/call/76124d90-5dd6-4d64-aff2-5d402bca1a3b">call</a>)</li>
+</ul></div></details><details class="card card--weak"><summary><span class="card-num">2</span><span class="card-name">University of Wolverhampton<span class="card-oid mono">006Po00000vUxeXIAS</span></span><span class="card-amount">$32,312</span></summary><div class="card-body"><p><a id="006Po00000vUxeXIAS"></a></p>
+<div class="cross-link">Also flagged in: <a href="slip.html#006Po00000vUxeXIAS">Slip-Risk</a></div>
+<ul>
+<li><strong>AE:</strong> J Farmer · <strong>Stage:</strong> 2 - Qualification Status · 255d · New Customer · Tier 3 · Marketing Sourced</li>
+<li><strong>Signal:</strong> no-code automation comparison (<strong>Leapwork</strong> → <strong>Tosca</strong>): "evaluating Tosca as a potential
+  automation testing solution, drawing comparisons with a previous vendor, Leapwork," where the university
+  "expressed satisfaction with Tosca's pricing, finding it aligned with their budget and competitive" —
+  call on May 14, 2026 (<a href="https://copilot.clari.com/call/1f9379fb-9a9a-40e0-8bc2-a6631ee9539c">call</a>).</li>
+<li><strong>Why it's competitive risk:</strong> Leapwork is the most accessible no-code rival for non-technical testers,
+  but here the customer is comparing favorably to us on price and moving into a trial — a real comparison,
+  but currently reading as a win-in-progress rather than a threat.</li>
+<li><strong>Calls:</strong> May 14, 2026 (<a href="https://copilot.clari.com/call/1f9379fb-9a9a-40e0-8bc2-a6631ee9539c">call</a>) ·
+  Jan 26, 2026 (<a href="https://copilot.clari.com/call/4a579ecd-b0fd-4b91-bcd1-1ed71493e6b9">call</a>) ·
+  Nov 18, 2025 (<a href="https://copilot.clari.com/call/99ae6ada-e40e-41ab-b628-e19dcdd447b6">call</a>)</li>
+</ul></div></details></section><section class="geo"><h2 class="geo-head">APAC — none</h2><p class="empty-geo"><p><em>No in-quarter APAC deal carried a competitor or build-vs-buy signal (5 candidates reviewed, all triage
+hits traced to our own products or seller-side mentions).</em></p></p></section><section class="geo"><h2 class="geo-head">Public Sector — none</h2><p class="empty-geo"><p><em>1 candidate (CalOptima, $86,542) had a LoadRunner/Selenium triage hit; on reading, both were background
+references to the customer's existing tools feeding a NeoLoad/Tosca sale, not a rival preference — excluded.</em></p></p></section><section class="geo"><h2 class="geo-head">Unassigned — none</h2><p class="empty-geo"><p><em>7 candidates reviewed (incl. T-Mobile $235,989 and NiSource $23,172); all triage hits were either
+displacement wins (LoadRunner→NeoLoad, Worksoft integration, Leapwork pain point) or unrelated in-house AI
+productivity tools, not testing-tool build-vs-buy — excluded.</em></p>
+<hr /></p></section><section class="geo"><h2 class="geo-head">Watch list — large deals we couldn't assess</h2><p class="empty-geo"><p>No blank-summary governing call was found among the flagged deals this run.</p>
 <hr />
-<p><em>Method: 161 in-quarter open opps with a reviewed call → triage flagged 45 for a competitor/DIY
-keyword → 37 excluded on reading the calls (mostly deals where we're <strong>displacing</strong> an incumbent —
-UFT→Tosca, LoadRunner→NeoLoad, ALM→qTest — a win, not a risk) → 8 confirmed.</em></p></p></section></main></body></html>
+<p><em>Method: 158 in-quarter open opps with a reviewed call → triage flagged 45 (43 competitor-hit, 2 DIY-hit)
+→ 38 excluded on reading the calls (mostly incumbent <strong>displacements</strong> — Katalon/LoadRunner/UFT/JMeter →
+Tosca/NeoLoad/Qtest, which are wins — plus seller-side mentions and unrelated in-house AI/productivity
+tooling) → 7 confirmed (7 competitor, 0 build-in-house).</em></p></p></section></main></body></html>

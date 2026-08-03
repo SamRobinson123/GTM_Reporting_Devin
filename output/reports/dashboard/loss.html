@@ -86,6 +86,7 @@ main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
 .card summary:hover{background:rgba(35,64,92,.04)}
 .card-num{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
 .card-name{font-family:"Fraunces",Georgia,serif;font-size:1.15em;flex:1;min-width:0}
+.card-oid{display:block;font-size:.68em;color:var(--weak);letter-spacing:.02em;margin-top:.15em}
 .card-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0}
 .card-body{padding:0 1.2em 1.4em 3.8em;font-size:.95em}
 .card-body p{margin:.5em 0}
@@ -103,49 +104,53 @@ main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
   .card-body{padding-left:1.2em}
 }
 </style></head>
-<body><header class="masthead"><div class="eyebrow"><span>Tricentis GTM · Confidential</span><span>Aug 03, 2026</span></div><h1 class="wordmark">The Risk Brief</h1><nav class="tabs"><a class="tab" href="index.html">Overview</a><a class="tab" href="slip.html">Slip-Risk</a><a class="tab tab--active" href="loss.html">Loss-Risk</a><a class="tab" href="competitive.html">Competitive-Risk</a></nav></header><main><p class="lead"><p>Open deals dated to close in Q3 FY26 (Jul 1 – Sep 30, 2026) where the evidence says we may lose
-the deal outright — not slip to later, lose it. Total NACV at risk: <strong>$188,118</strong>. Data as of
-Aug 2, 2026 (freshly pulled).</p></p><section class="geo"><h2 class="geo-head">AMS — 1 deal, $180,000</h2><details class="card card--strong"><summary><span class="card-num">1</span><span class="card-name">Suncor Energy</span><span class="card-amount">$180,000</span></summary><div class="card-body"><p><a id="006Po00000yhEUzIAM"></a></p>
+<body><header class="masthead"><div class="eyebrow"><span>Tricentis GTM · Confidential</span><span>Aug 03, 2026</span></div><h1 class="wordmark">The Risk Brief</h1><nav class="tabs"><a class="tab" href="index.html">Overview</a><a class="tab" href="slip.html">Slip-Risk</a><a class="tab tab--active" href="loss.html">Loss-Risk</a><a class="tab" href="competitive.html">Competitive-Risk</a></nav></header><main><p class="lead"><p>Open deals dated to close in Q3 FY26 where the evidence says we may lose the deal outright --
+not slip to later, lose it. Total NACV at risk: <strong>$274,518</strong>. Data as of 2026-08-03
+(reused from this run's earlier Synapse pull this session -- fresh, not cached).</p>
+<p>Screened 158 open, in-quarter, &gt;=1-reviewed-call candidates across AMS/EMEA/APAC/Public
+Sector/Unassigned; 63 carried a triage hit (competitor mention, refusal phrase, or a populated
+loss/technical-win-loss note). After reading the actual calls and notes against the loss-risk bar
+(competitor <strong>already selected/committed to</strong>, or an <strong>explicit refusal to buy</strong> for any reason),
+only 3 clear it -- the rest were live evaluations, POC progress, or deals we're winning (several
+<code>technical_win_loss_comments</code> were positive proof points, not losses).</p></p><section class="geo"><h2 class="geo-head">AMS — 2 deals, $266,400</h2><details class="card card--strong"><summary><span class="card-num">1</span><span class="card-name">Suncor Energy<span class="card-oid mono">006Po00000yhEUzIAM</span></span><span class="card-amount">$180,000</span></summary><div class="card-body"><p><a id="006Po00000yhEUzIAM"></a></p>
 <div class="cross-link">Also flagged in: <a href="competitive.html#006Po00000yhEUzIAM">Competitive-Risk</a></div>
 <ul>
-<li><strong>AE:</strong> B Rooke · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 258d · Expansion · Tier 1 · Partner Sourced</li>
-<li><strong>Signal:</strong> competitor-commitment: "Bradley Rooke sought feedback from Terry Lays regarding
-  Trisanus's recent <strong>loss</strong> in a vendor selection process. Terry appreciated Trisanus's
-  professionalism but highlighted that their offering lacked an integrated observability feature
-  and was not mature enough for their current needs. <strong>The competitor, Monte Carlo, provided a
-  consumption-based pricing model, which was more appealing</strong> for their budget constraints." —
-  call on Mar 6, 2026 (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>).</li>
-<li><strong>Why it's loss risk, not just competitive:</strong> This isn't a mention or an evaluation in progress —
-  the customer directly told us <strong>we already lost</strong> this vendor selection to Monte Carlo. The
-  opportunity is still carried open at Stage 5 with a Sep 28 close, but the CRM record hasn't
-  caught up to what the customer already said. No newer call exists to contradict this.</li>
-<li><strong>Calls:</strong> <a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">Mar 6</a> · <a href="https://copilot.clari.com/call/33e241be-68e1-4870-a6b3-84b52569fc03">Feb 26</a> · <a href="https://copilot.clari.com/call/621a0646-b9f3-463d-95a4-04d4f96ec45f">Dec 9</a></li>
-</ul></div></details></section><section class="geo"><h2 class="geo-head">EMEA — none</h2><p class="empty-geo"><p><em>No EMEA deal at loss risk this quarter.</em></p></p></section><section class="geo"><h2 class="geo-head">APAC — none</h2><p class="empty-geo"><p><em>No APAC deal at loss risk this quarter.</em></p></p></section><section class="geo"><h2 class="geo-head">Public Sector — none</h2><p class="empty-geo"><p><em>No Public Sector deal at loss risk this quarter.</em></p></p></section><section class="geo"><h2 class="geo-head">Unassigned (unmapped territory) — 1 flagged, $8,118</h2><details class="card card--strong"><summary><span class="card-num">1</span><span class="card-name">Western Midstream Operating, LP,</span><span class="card-amount">$8,118</span></summary><div class="card-body"><p><a id="006Po00000q1i2fIAA"></a>
-- <strong>AE:</strong> C Bowers · <strong>Stage:</strong> Stage 2 - In Discussion · Unassigned territory (deal_type/segment/source not mapped)
-- <strong>Signal:</strong> explicit refusal (loss/technical-win-loss note): "<strong>Moving to a manuel approach new
-  leadership and budget cuts cross all product portfolio</strong>" — <code>loss_notes</code>, populated. Corroborated
-  by the AE's own next-step: "customer confirmed churn on CSM meeting - Management is moving away
-  from Tricentis as part of a broader cost‑reduction effort, prioritizing low‑cost internal tools
-  now that major transformation work is complete," and by the call itself.
-- <strong>Why it's loss risk, not just slip:</strong> Three independent sources agree — the rep-logged
-  <code>loss_notes</code> field, the AE's next-step log, and the call summary — all describing a company-wide
-  cost-cutting mandate to drop Tricentis for cheaper/manual alternatives. This is a stated refusal
-  to renew/buy, not a timing delay.
-- <strong>Calls:</strong> <a href="https://copilot.clari.com/call/f0a2fce8-3903-4ba8-8648-1ff0568f23d5">May 19</a></p>
-<p><em>Small NACV, but flagged per the skill's "no cap" rule — a real, well-corroborated loss signal
-regardless of deal size.</em></p>
-<hr />
-<p><em>Method: 158 in-quarter open opps with a reviewed call → 43 carried a competitor mention (reused
-from competitive-risk's triage), 1 an explicit refusal phrase, 1 a populated <code>loss_notes</code> field,
-21 a populated <code>technical_win_loss_comments</code> field → read against the loss-risk bar (customer has
-<strong>decided on</strong> a rival, or an explicit, customer-sourced refusal) → 2 confirmed.</em></p>
-<p><strong>A note on the triage's real-world behavior, for transparency:</strong> <code>technical_win_loss_populated</code>
-fired on 21 deals, but reading the actual text, nearly all of it documents <strong>positive</strong> technical
-validation reps logged while a deal is progressing well ("CIO sold on technology," "successfully
-completed the POC," "no further open questions") — not loss reasoning. The field's real usage in
-this org tracks win-criteria being met, not why a deal is dying. None of the 21 were flagged on
-that signal alone; each was read individually and none crossed the bar. Of the 43 competitor
-mentions, the overwhelming majority were us <strong>displacing</strong> an incumbent (LoadRunner→NeoLoad,
-UFT/Katalon/ALM→Tosca/qTest) — a win, not a loss — or an active, undecided comparison (Cisco vs
-UiPath, Costco's 3-way SAP-automation eval, Wolverhampton matching a Leapwork trial). Only Suncor
-crossed into an explicit, stated loss.</p></div></details></section></main></body></html>
+<li><strong>AE:</strong> B Rooke · <strong>Stage:</strong> 5 - Negotiation / Business Procurement · 259d · Expansion · Tier 1 · Partner Sourced</li>
+<li><strong>Signal:</strong> Competitor-commitment (Data Integrity vs. Monte Carlo): "Terry appreciated
+  Trisanus's professionalism but highlighted that their offering lacked an integrated
+  observability feature... The competitor, Monte Carlo, provided a consumption-based pricing
+  model, which was more appealing for their budget constraints... Lauren Mulrooney added that
+  Trisanus scored higher in vendor presentations, indicating strong performance despite the loss."
+  — call on Mar 6, 2026 (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>).</li>
+<li><strong>Why it's loss risk, not just slip or competitive:</strong> The customer states the vendor selection
+  is already decided against us ("despite the loss") for the Data Integrity/observability need --
+  this is a completed competitor decision, not a mention or an evaluation still in play. The opp
+  is still open at Negotiation stage with unrelated NeoLoad/DEX activity continuing on the account,
+  so flagging the DI line specifically, not the whole relationship.</li>
+<li><strong>Calls:</strong> Mar 6, 2026 (<a href="https://copilot.clari.com/call/5c417c8e-2f0c-4236-b068-50433be25f58">call</a>) · Feb 26, 2026 (<a href="https://copilot.clari.com/call/33e241be-68e1-4870-a6b3-84b52569fc03">call</a>) · Dec 9, 2025 (<a href="https://copilot.clari.com/call/621a0646-b9f3-463d-95a4-04d4f96ec45f">call</a>)</li>
+</ul></div></details><details class="card card--weak"><summary><span class="card-num">2</span><span class="card-name">Original Composites Company<span class="card-oid mono">006Po00001MKQ1BIAX</span></span><span class="card-amount">$86,400</span></summary><div class="card-body"><p><a id="006Po00001MKQ1BIAX"></a>
+- <strong>AE:</strong> R Richards · <strong>Stage:</strong> 3 - Executive Presentation · 37d · New Customer · Tier 3 · Sales Sourced
+- <strong>Signal:</strong> Refusal-adjacent, logged by the rep: "This is a spin off. The customer wants to
+  continue using the tooling they have." — <code>technical_win_loss_comments</code>, no date on the field.
+- <strong>Why it's loss risk, not just slip or competitive:</strong> A rep-logged reason for not buying
+  (staying on existing tooling as a spun-off entity) rather than a timing delay. Flagged as
+  <strong>Weak</strong>: the note doesn't specify whether "the tooling they have" is a rival product or an
+  inherited Tricentis license, and the active call thread (SAP/Qtest/Tosca pricing via SAP BOM,
+  targeted for a July 31 close) looks like a live deal, not a dying one -- worth an AE check before
+  treating as a firm loss.
+- <strong>Calls:</strong> Jul 7, 2026 (<a href="https://copilot.clari.com/call/f0de0cd6-ceb8-4ec6-b281-26e2b3a2cfe6">call</a>)</p>
+<p><em>EMEA, APAC, and Public Sector: no in-quarter deals at loss risk.</em> Several EMEA/APAC deals carry
+competitor mentions (TestComplete, Leapwork, Worksoft) but every one reads as an active,
+still-winnable evaluation -- none crosses into a stated competitor commitment or refusal.</p></div></details></section><section class="geo"><h2 class="geo-head">Unassigned (unmapped territory) — 1 flagged, $8,118</h2><details class="card card--strong"><summary><span class="card-num">1</span><span class="card-name">Western Midstream Operating, LP<span class="card-oid mono">006Po00000q1i2fIAA</span></span><span class="card-amount">$8,118</span></summary><div class="card-body"><p><a id="006Po00000q1i2fIAA"></a>
+- <strong>AE:</strong> C Bowers · <strong>Stage:</strong> Stage 2 - In Discussion · New Customer (no active territory mapping)
+- <strong>Signal:</strong> Explicit refusal, <code>loss_notes</code>: "Moving to a manuel [manual] approach new leadership
+  and budget cuts cross all product portfolio." Confirmed on the call: "Manuel expressed his
+  long-standing support for Tricentis products but transparently shared that the company is
+  undergoing significant changes, leading to a high probability of not renewing the Qtest
+  contract, which expires in August... a company-wide mandate to find cheaper alternatives for all
+  applications... pushing them towards simpler solutions like SharePoint or spreadsheets." — call
+  on May 19, 2026 (<a href="https://copilot.clari.com/call/f0a2fce8-3903-4ba8-8648-1ff0568f23d5">call</a>).
+- <strong>Why it's loss risk, not just slip or competitive:</strong> Customer-stated refusal to renew/buy, for a
+  non-competitive reason (budget cuts, new leadership, moving to manual process) -- textbook bar-2
+  loss risk, and the rep has already logged it in <code>loss_notes</code>.
+- <strong>Calls:</strong> May 19, 2026 (<a href="https://copilot.clari.com/call/f0a2fce8-3903-4ba8-8648-1ff0568f23d5">call</a>)</p></div></details></section></main></body></html>

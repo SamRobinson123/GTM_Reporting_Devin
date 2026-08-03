@@ -67,7 +67,8 @@ def _render_card(heading, body):
     m = _CARD_META.match(heading)
     if m:
         summary = (f'<span class="card-num">{m.group("num")}</span>'
-                   f'<span class="card-name">{m.group("name")}</span>'
+                   f'<span class="card-name">{m.group("name")}'
+                   f'<span class="card-oid mono">{m.group("oid")}</span></span>'
                    f'<span class="card-amount">${m.group("amount")}</span>')
     else:
         summary = f'<span class="card-name">{heading}</span>'
@@ -268,6 +269,7 @@ main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
 .card summary:hover{background:rgba(35,64,92,.04)}
 .card-num{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
 .card-name{font-family:"Fraunces",Georgia,serif;font-size:1.15em;flex:1;min-width:0}
+.card-oid{display:block;font-size:.68em;color:var(--weak);letter-spacing:.02em;margin-top:.15em}
 .card-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0}
 .card-body{padding:0 1.2em 1.4em 3.8em;font-size:.95em}
 .card-body p{margin:.5em 0}
