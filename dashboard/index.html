@@ -281,6 +281,7 @@
     <button data-page="pipecreate" data-active="false"><span class="num">03</span>Pipe Create</button>
     <button data-page="scoring" data-active="false"><span class="num">04</span>Deal Scoring</button>
     <button data-page="sentiment" data-active="false"><span class="num">05</span>Call Sentiment</button>
+    <button data-page="territory" data-active="false"><span class="num">06</span>Territory Heat Map</button>
   </nav>
 
   <!-- ===================== PAGE 1: COVERAGE ===================== -->
@@ -422,6 +423,18 @@
     </div>
   </div>
 
+  <!-- ===================== PAGE 6: TERRITORY HEAT MAP ===================== -->
+  <div class="page" id="page-territory">
+    <div class="tbl-card">
+      <div class="head">
+        <span class="num">01</span>
+        <h3>Territory heat map — QTD attainment</h3>
+        <span class="ctx" id="th-ctx"></span>
+      </div>
+      <div id="th-heat-wrap"></div>
+    </div>
+  </div>
+
 </div>
 
 <div class="drawer-overlay" id="drawer-overlay"></div>
@@ -542,7 +555,7 @@ function median(nums) {
 // One independent store per tree table so expanding one tab's tree doesn't affect
 // another's: Coverage's weekly detail, Pipe Balance's timepoint table, Pipe
 // Create's heatmap, and Deal Scoring's rollup.
-const treeCollapsed = { coverage: {}, balance: {}, pipe: {}, scoring: {}, seGeo: {} };
+const treeCollapsed = { coverage: {}, balance: {}, pipe: {}, scoring: {}, seGeo: {}, territory: {} };
 function treeToggle(store, key, defaultCollapsed) {
   treeCollapsed[store][key] = !isTreeCollapsed(store, key, defaultCollapsed);
 }
@@ -870,6 +883,7 @@ async function loadJSON(path) {
   initPipeCreateTab();
   initScoringTab();
   initSentimentTab();
+  initTerritoryHeatTab();
 })();
 
 // ===================== TAB 1: COVERAGE =====================
@@ -1204,6 +1218,104 @@ function renderPipeHeat() {
     </div>
     <div class="heat-wrap"><table class="detail">
       <thead><tr><th>Geo</th><th>QTD</th>${headCells}</tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+}
+
+// ===================== TAB 6: TERRITORY HEAT MAP =====================
+// Replicates the "Territory Heat Map - Territory" pivot table from the Funnel
+// Summary and Territory pbix: Geo -> Region -> Territory rows, one column per
+// metric, each cell colored by %-of-target using the SAME thresholds and hex
+// colors as the pbix's conditional formatting (>=100% green, <80% pink, else
+// no fill) — see docs/superpowers/specs/2026-08-04-territory-heat-map-design.md.
+// No new pipeline output: Bookings comes from gtm_timepoints.json's 'current'
+// row (the same PBI-reconciled figures the Pipe Balance tab uses); Pipe
+// Create $ / Opp Count / ASP come from gtm_pipe_create.json summed QTD (the
+// same rollup the Pipe Create tab uses) — both already at Geo/Region/Territory
+// grain, so this tab is purely a different pivot of data already loaded.
+const TH_GREEN = '#9fd5a3', TH_PINK = '#f1b4c9';
+
+function thHeatStyle(pct) {
+  if (pct == null) return 'color:var(--ink-4)';
+  if (pct >= 1.0) return `background:${TH_GREEN};color:#14532d;font-weight:600`;
+  if (pct < 0.8)  return `background:${TH_PINK};color:#7f1d1d`;
+  return '';
+}
+
+// One node per Geo/Region/Territory slice, merging the two source files on the
+// same key treeBody groups on. Bookings target is the FULL quarter target from
+// Target_Monthly.csv (via coverage.py) compared against booked-to-date — the
+// pbix's own CQ Bookings % works the same way, not a QTD-prorated target.
+function territoryHeatNodes() {
+  const key = r => `${r.Geo}|${r.Region ?? ''}|${r.Territory ?? ''}`;
+  const nodes = new Map();
+  const get = (geo, region, territory) => {
+    const k = `${geo}|${region ?? ''}|${territory ?? ''}`;
+    if (!nodes.has(k)) nodes.set(k, { Geo: geo, Region: region, Territory: territory });
+    return nodes.get(k);
+  };
+
+  timepoints
+    .filter(r => r.timepoint === 'current' && r.is_current)
+    .forEach(r => {
+      const n = get(r.Geo, r.Region, r.Territory);
+      n.booked = r.booked; n.bookTarget = r.target;
+    });
+
+  const pcQtd = new Map();
+  pcRows.filter(r => r.days_counted > 0).forEach(r => {
+    const k = key(r);
+    if (!pcQtd.has(k)) pcQtd.set(k, { created: 0, opps: 0, target_created: 0, target_opps: 0 });
+    const a = pcQtd.get(k);
+    a.created += r.created || 0; a.opps += r.opps || 0;
+    a.target_created += r.target_created || 0; a.target_opps += r.target_opps || 0;
+  });
+  pcRows.forEach(r => {
+    const n = get(r.Geo, r.Region, r.Territory);
+    const a = pcQtd.get(key(r));
+    if (!a) return;
+    n.pipeCreate = a.created; n.pipeTarget = a.target_created;
+    n.opps = a.opps; n.oppTarget = a.target_opps;
+    n.asp = a.opps ? a.created / a.opps : null;
+    n.aspTarget = a.target_opps ? a.target_created / a.target_opps : null;
+  });
+
+  return [...nodes.values()];
+}
+
+function initTerritoryHeatTab() {
+  if (!pcRows.length && !timepoints.length) {
+    $('#th-heat-wrap').innerHTML = '<div class="empty-state">No data — run pipeline/coverage.py and pipeline/pipe_create.py</div>';
+    return;
+  }
+  wireTreeToggle('#th-heat-wrap', 'territory', renderTerritoryHeat);
+  renderTerritoryHeat();
+}
+
+function renderTerritoryHeat() {
+  const nodes = territoryHeatNodes();
+  const pctCell = (actual, target, label) => {
+    const pct = target ? actual / target : null;
+    const title = ` title="${label}: ${fmtUSD(actual)} of ${fmtUSD(target)} target"`;
+    return `<td class="heat" style="${thHeatStyle(pct)}"${title}>${fmtPct0(pct)}</td>`;
+  };
+  const cells = n => {
+    if (!n) return '<td class="heat">—</td><td class="heat">—</td><td class="heat">—</td><td class="heat">—</td>';
+    return pctCell(n.booked, n.bookTarget, 'Bookings')
+      + pctCell(n.pipeCreate, n.pipeTarget, 'Pipe Create')
+      + pctCell(n.opps, n.oppTarget, 'Opp Count')
+      + pctCell(n.asp, n.aspTarget, 'ASP');
+  };
+
+  const body = treeBody(nodes, 'territory', cells);
+  $('#th-heat-wrap').innerHTML = `
+    <div class="legend">
+      <span class="key"><span class="swatch area" style="background:${TH_PINK}"></span>&lt;80% of target</span>
+      <span class="key"><span class="swatch area" style="background:transparent;border:1px solid var(--border)"></span>80–99%</span>
+      <span class="key"><span class="swatch area" style="background:${TH_GREEN}"></span>&ge;100%</span>
+    </div>
+    <div class="heat-wrap"><table class="detail">
+      <thead><tr><th>Geo / Region / Territory</th><th>Bookings</th><th>Pipe Create</th><th>Opp Count</th><th>ASP</th></tr></thead>
       <tbody>${body}</tbody>
     </table></div>`;
 }
