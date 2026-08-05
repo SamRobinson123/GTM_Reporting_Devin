@@ -1,0 +1,47 @@
+{
+  "skill_name": "gtm-risk-report",
+  "assertions_shared": [
+    "A single HTML report was written to output/reports/risk/latest/risk_report.html (no separate per-report markdown or PDF)",
+    "output/data/risk/risk_judgments.json exists and validates cleanly against risk_candidates.json (validate_judgments.py exits 0)",
+    "Every deal's read_log.calls_read exactly matches the candidate's own call_time set (proof the deal's calls were read once, not skipped for any rubric)",
+    "Every triaged deal has all three verdicts keys present (slip, loss, competitive), each either flagged with a verdict or not flagged with a why_not",
+    "Geo sections appear in the order AMS -> EMEA -> APAC -> Public Sector (+ Unassigned) for geos present",
+    "Every opportunity_id cited exists in risk_candidates.json (no fabricated opps)",
+    "Each cited NACV equals that opp's nacv in risk_candidates.json within $1 (no inflation)",
+    "Every cited opp's close_date is within the current quarter",
+    "A deal flagged loss meets the narrower bar (committed-to-competitor or explicit refusal), not a soft competitive mention",
+    "A deal flagged competitive is the customer's stance (not a seller pitch), names a rival or build-in-house intent, and is not just our own product being named or an incumbent we're displacing",
+    "A deal flagged slip has an explicit or implicit later-timeframe signal, not just general friction",
+    "Evidence context is 2-4 sentences of real surrounding context (not a bare clipped snippet), with highlights resolving as literal substrings of that same context",
+    "A deal with 2+ badges appears as ONE row/drawer with all applicable badges, not duplicated across separate lists",
+    "Report discloses data freshness (fresh vs cached) and the quarter/as-of date",
+    "Any geo, or rubric, with zero flagged deals is stated explicitly, not silently dropped",
+    "Regional Pipe Balance section renders below the risk table with Current colored against the quarter's real cov_benchmark, not a fixed threshold"
+  ],
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Which of our deals that are supposed to close this quarter are actually going to slip? The forecast is counting on them but I have a feeling the calls tell a different story. Break it down by geo, biggest deals first.",
+      "expected_output": "Single risk_report.html. Deals flagged 'slip' shown with their badge, evidence, and verdict kind (explicit/implicit), ranked by NACV per geo, freshness disclosed.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "who are we at risk of losing deals to this quarter, and separately who might just push out to next quarter? Want the big ones with the actual quote and the AE.",
+      "expected_output": "Single risk_report.html covering both loss and slip badges for the same deal set, each deal showing every badge that applies with its own evidence block, AE/stage/segment metadata, and Clari links.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "build me the risk report",
+      "expected_output": "Triggers the skill end-to-end (auth check -> select_risk_candidates.py -> judge once per deal against all three rubrics -> write risk_judgments.json -> validate_judgments.py -> render_risk_report) and produces output/reports/risk/latest/risk_report.html plus a dated archive copy.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "which deals mention a competitor or the customer building their own testing, and are any of those actually about to be lost outright vs just something to watch?",
+      "expected_output": "Single report where the same deal can show both 'competitive' and 'loss' badges when the evidence crosses the narrower loss bar (committed-to-competitor or explicit refusal), and 'competitive' alone for deals that are merely evaluating a rival.",
+      "files": []
+    }
+  ]
+}
