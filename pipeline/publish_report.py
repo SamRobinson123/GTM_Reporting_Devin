@@ -13,6 +13,16 @@ def data_path(report, filename, out_root=None):
     d.mkdir(parents=True, exist_ok=True)
     return d / filename
 
+def report_paths(report, stem, ext="md", *, date=None, out_root=None):
+    """(latest, archive) paths for reports/<report>/{latest,archive/<date>}/<stem>[_<date>].<ext>.
+    mkdirs both. Shared by publish_report (markdown/PDF) and render_risk_report (HTML)."""
+    date = date or datetime.now().strftime("%Y-%m-%d")
+    root = _root(out_root) / "reports" / report
+    latest, arch = root / "latest", root / "archive" / date
+    latest.mkdir(parents=True, exist_ok=True)
+    arch.mkdir(parents=True, exist_ok=True)
+    return latest / f"{stem}.{ext}", arch / f"{stem}_{date}.{ext}"
+
 _CSS = """
 body{font:14px/1.5 Georgia,serif;margin:2.5em;color:#111}
 h1,h2,h3{font-family:Arial,sans-serif;line-height:1.25}
@@ -43,16 +53,12 @@ def _md_to_pdf(markdown_text, pdf_path):
 
 def publish_report(report, stem, markdown_text, *, date=None, out_root=None, pdf=True):
     date = date or datetime.now().strftime("%Y-%m-%d")
-    root = _root(out_root) / "reports" / report
-    latest, arch = root / "latest", root / "archive" / date
-    latest.mkdir(parents=True, exist_ok=True); arch.mkdir(parents=True, exist_ok=True)
-    md_latest = latest / f"{stem}.md"
-    md_arch = arch / f"{stem}_{date}.md"
+    md_latest, md_arch = report_paths(report, stem, "md", date=date, out_root=out_root)
     md_latest.write_text(markdown_text, encoding="utf-8")
     md_arch.write_text(markdown_text, encoding="utf-8")
     pdf_latest = pdf_archive = None
     if pdf:
-        pl = latest / f"{stem}.pdf"; pa = arch / f"{stem}_{date}.pdf"
+        pl, pa = report_paths(report, stem, "pdf", date=date, out_root=out_root)
         if _md_to_pdf(markdown_text, pl): pdf_latest = pl
         if _md_to_pdf(markdown_text, pa): pdf_archive = pa
     return {"md_latest": md_latest, "md_archive": md_arch,

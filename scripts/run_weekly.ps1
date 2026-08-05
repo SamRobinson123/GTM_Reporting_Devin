@@ -2,8 +2,8 @@
 Weekly GTM reporting cycle, run locally on Windows where the VPN and `az login` already work.
 Logs to output\logs\weekly-<date>.log. Schedule it with Task Scheduler -- see the bottom of this file.
 
-  .\scripts\run_weekly.ps1             # prep -> the three risk skills (via Claude Code) -> brief
-  .\scripts\run_weekly.ps1 -NoAgent    # prep only; run the three skills and the brief yourself
+  .\scripts\run_weekly.ps1             # prep -> the risk skill (via Claude Code) -> brief
+  .\scripts\run_weekly.ps1 -NoAgent    # prep only; run the risk skill and the brief yourself
 #>
 param([switch]$NoAgent)
 
@@ -32,13 +32,13 @@ if ($LASTEXITCODE -ne 0) { Write-Host 'ABORT: prep failed; not publishing a brie
 
 $prompt = @'
 Run the gtm-weekly-cycle skill for this repo, starting at step 3: pipeline/weekly.py prep has ALREADY
-run successfully, so do not re-run it. Run gtm-slip-risk-report, gtm-loss-risk-report and
-gtm-competitive-risk-report (publishing empty reports as zero, never skipping one), then run
-`python pipeline/weekly.py brief`. Finish by printing the brief path and each report headline.
+run successfully, so do not re-run it. Run the gtm-risk-report skill (publishing an empty report as
+zero, never skipping it), then run `python pipeline/weekly.py brief`. Finish by printing the brief
+path and the risk report headline.
 '@
 
 if ($NoAgent) {
-  Write-Host 'Skipping the judgment stage (-NoAgent). Run the three gtm-*-risk-report skills, then:'
+  Write-Host 'Skipping the judgment stage (-NoAgent). Run the gtm-risk-report skill, then:'
   Write-Host "  $py pipeline\weekly.py brief"
   Stop-Transcript; exit 0
 } elseif (Get-Command claude -ErrorAction SilentlyContinue) {
@@ -48,12 +48,13 @@ if ($NoAgent) {
     Stop-Transcript; exit 1
   }
 } else {
-  Write-Host 'Claude Code (claude) not found -- the three risk reports need an agent to judge the calls.'
-  Write-Host "Run them yourself, then: $py pipeline\weekly.py brief"
+  Write-Host 'Claude Code (claude) not found -- the risk report needs an agent to judge the calls.'
+  Write-Host "Run it yourself, then: $py pipeline\weekly.py brief"
   Stop-Transcript; exit 1
 }
 
 Write-Host 'Brief: output\reports\weekly\latest\gtm_weekly_brief.html'
+Write-Host 'Risk report: output\reports\risk\latest\risk_report.html'
 Stop-Transcript
 
 # Schedule (Mondays 06:00 local), from an elevated PowerShell in the repo root:

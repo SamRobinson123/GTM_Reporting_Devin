@@ -1,24 +1,30 @@
-"""One self-contained HTML brief for the Monday reporting cycle: the dashboard visuals and all
-three risk reports in a single file (images inlined as data URIs), so it can be emailed or dropped
-in Slack without the dashboard's JSON feeds or any server.
+"""One self-contained HTML brief for the Monday reporting cycle: the dashboard visuals and the
+combined risk report's summary in a single file (images inlined as data URIs), so it can be
+emailed or dropped in Slack without the dashboard's JSON feeds or any server.
 
-Reuses render_dashboard's card/section rendering and stylesheet -- this module only adds the
-wrapper (cover figures, dashboard section, per-report sections) around that same markup."""
+The risk section reads output/data/risk/{risk_candidates,risk_judgments}.json directly (via
+render_risk_report.build_view_model) for its KPIs and flagged-deal ledger, rather than
+regex-scraping markdown -- there is no markdown anymore, gtm-risk-report writes JSON and a
+single HTML report. The brief links that report rather than re-embedding its interactive drawer
+(a nested <iframe srcdoc> is fragile in mail clients).
+
+Reuses render_dashboard's stylesheet -- this module only adds the wrapper (cover figures,
+dashboard section, risk section) around that same look."""
 import datetime as dt
 from pathlib import Path
 
 from config import OUTPUT
 from capture_dashboard import PAGE_TITLES, data_uri
-from render_dashboard import (_CSS, _TITLES, _TAGLINES, _dominant_severity, _headline,
-                              _render_report_main, _top_risk_deals, _MONEY, _DEALCOUNT, _SEV_LABEL)
+from render_dashboard import _CSS
+from render_risk_report import load_judgments, load_candidates, build_view_model
 
-# latest/<stem>.md for each report key. slip publishes two scrutiny levels; the brief's slip
-# section uses the broad one (includes implicit slips, strict is a subset).
-REPORT_FILES = {
-    'slip': ('slip', 'slip_broad'),
-    'loss': ('loss', 'loss'),
-    'competitive': ('competitive', 'competitive_risk'),
-}
+_SEV_LABEL = {'strong': 'Strong', 'moderate': 'Moderate', 'weak': 'Weak'}
+_BADGE_ORDER = ('loss', 'slip', 'competitive')
+_BADGE_LABEL = {'loss': 'Loss', 'slip': 'Slip', 'competitive': 'Competitive'}
+
+
+def _fmt_usd(n):
+    return f"${round(n or 0):,}"
 
 _EXTRA_CSS = """
 .brief-section{margin-top:3.5em}
@@ -49,48 +55,57 @@ _TEMPLATE = """<!DOCTYPE html>
 
 
 def load_reports(out_root=None):
-    """{key: markdown} for every risk report that has a latest/ file on disk. Missing reports are
-    simply absent -- the brief renders what ran."""
-    root = (Path(out_root) if out_root else Path(OUTPUT)) / 'reports'
-    reports = {}
-    for key, (folder, stem) in REPORT_FILES.items():
-        p = root / folder / 'latest' / f'{stem}.md'
-        if p.exists():
-            reports[key] = p.read_text(encoding='utf-8')
-    return reports
+    """Returns {'risk': <view model>} if the risk judgments + candidates JSON exist on disk on
+    this run, else {}. Kept as a dict (rather than a single value) so brief() and its caller
+    (weekly.py) can check truthiness the same way the old three-report version did."""
+    try:
+        judgments = load_judgments(out_root=out_root)
+        candidates = load_candidates(out_root=out_root)
+    except FileNotFoundError:
+        return {}
+    return {'risk': build_view_model(judgments, candidates)}
 
 
-def _ledger(reports):
-    rows = []
-    for key in ('slip', 'loss', 'competitive'):
-        if key not in reports:
-            continue
-        headline = _headline(reports[key])
-        amount = (_MONEY.search(headline).group(0) if _MONEY.search(headline) else '—')
-        count_m = _DEALCOUNT.search(headline)
-        count = count_m.group(1) if count_m else '—'
-        sev = _dominant_severity(reports[key])
-        rows.append(
-            f'<a class="ledger-row ledger-row--{sev}" href="#{key}">'
-            f'<div class="ledger-main"><p class="ledger-label">{_TITLES[key]}</p>'
-            f'<p class="ledger-figure">{amount}'
-            f'<span class="count">{count} {"deal" if count == "1" else "deals"}</span></p>'
+def _deal_severity(deal):
+    """Worst (highest) severity across a deal's flagged badges, for ledger/ranking color. Slip
+    carries no severity of its own -- treated as 'moderate' for ranking purposes only."""
+    order = {'strong': 0, 'moderate': 1, 'weak': 2}
+    sevs = []
+    for badge in deal['badges']:
+        v = deal['verdicts'].get(badge, {})
+        sevs.append(v.get('severity', 'moderate'))
+    return min(sevs, key=lambda s: order.get(s, 1)) if sevs else 'moderate'
+
+
+def _ledger(view):
+    if not view:
+        return ''
+    k = view['kpis']
+    sev = 'strong' if k['by_badge']['loss'] else ('moderate' if k['multi_risk'] else 'weak')
+    headline = (f"{k['deals_flagged']} deal{'s' if k['deals_flagged'] != 1 else ''} flagged "
+                f"({_fmt_usd(k['nacv_flagged'])} of {_fmt_usd(k['nacv_total'])} open)")
+    return (f'<a class="ledger-row ledger-row--{sev}" href="#risk">'
+            f'<div class="ledger-main"><p class="ledger-label">Risk report</p>'
+            f'<p class="ledger-figure">{_fmt_usd(k["nacv_flagged"])}'
+            f'<span class="count">{k["deals_flagged"]} deals</span></p>'
             f'<p class="ledger-caption">{headline}</p></div>'
             f'<span class="ledger-arrow">→</span></a>')
-    return ''.join(rows)
 
 
-def _top_risks(reports):
-    deals = _top_risk_deals(reports, limit=10)
+def _top_risks(view, limit=10):
+    if not view:
+        return ''
+    deals = sorted(view['deals'], key=lambda d: (_deal_severity(d) != 'strong', -d['nacv']))[:limit]
     if not deals:
         return ''
     rows = ''.join(
-        f'<a class="risk-row" href="#{d["report"]}">'
+        f'<a class="risk-row" href="#risk">'
         f'<span class="risk-rank">{i}</span>'
-        f'<span class="risk-sev risk-sev--{d["severity"]}" title="{_SEV_LABEL[d["severity"]]}"></span>'
-        f'<span class="risk-account">{d["account"]}</span>'
-        f'<span class="risk-report">{_TITLES[d["report"]]}</span>'
-        f'<span class="risk-amount">${d["amount_str"]}</span></a>'
+        f'<span class="risk-sev risk-sev--{_deal_severity(d)}" '
+        f'title="{_SEV_LABEL.get(_deal_severity(d), "")}"></span>'
+        f'<span class="risk-account">{d["account_name"]}</span>'
+        f'<span class="risk-report">{"/".join(_BADGE_LABEL[b] for b in d["badges"])}</span>'
+        f'<span class="risk-amount">{_fmt_usd(d["nacv"])}</span></a>'
         for i, d in enumerate(deals, 1))
     return (f'<section class="top-risk"><h2 class="top-risk-head">Biggest risks this quarter</h2>'
             f'{rows}</section>')
@@ -113,27 +128,42 @@ def _dashboard_section(shots):
             f'{figures}</section>')
 
 
+def _risk_section(view, risk_report_href):
+    if not view:
+        return ('<section class="brief-section" id="risk">'
+                '<h2 class="brief-section-head">Risk report</h2>'
+                '<p class="missing">Risk report unavailable for this run — '
+                'run the gtm-risk-report skill.</p></section>')
+    k = view['kpis']
+    by_badge = ''.join(f'<li>{_BADGE_LABEL[b]} — {k["by_badge"][b]}</li>' for b in _BADGE_ORDER)
+    return (
+        '<section class="brief-section" id="risk">'
+        '<h2 class="brief-section-head">Risk report</h2>'
+        '<p class="brief-section-tag">Every open deal flagged for slip, loss, or competitive '
+        'risk this quarter.</p>'
+        f'<p>{k["deals_flagged"]} of {k["candidates_total"]} open deals flagged — '
+        f'{_fmt_usd(k["nacv_flagged"])} of {_fmt_usd(k["nacv_total"])} open NACV. '
+        f'{k["multi_risk"]} deal(s) flagged on 2+ fronts.</p>'
+        f'<ul>{by_badge}</ul>'
+        f'<p><a href="{risk_report_href}">Open the full interactive risk report →</a></p>'
+        '</section>')
+
+
 def render_weekly_brief(reports, shots=None, out_root=None, date=None):
     """Write output/reports/weekly/{latest/gtm_weekly_brief.html, archive/<date>/...} from the
-    already-assembled report markdown plus dashboard screenshots. Returns both paths."""
+    risk report's view model (reports={'risk': <view model>}, see load_reports) plus dashboard
+    screenshots. Returns both paths."""
     shots = shots or {}
     date = date or dt.date.today().strftime('%Y-%m-%d')
+    view = reports.get('risk')
 
-    sections = [_dashboard_section(shots)]
-    for key in ('slip', 'loss', 'competitive'):
-        if key not in reports:
-            continue
-        body = _render_report_main(reports[key])
-        sections.append(f'<section class="brief-section" id="{key}">'
-                        f'<h2 class="brief-section-head">{_TITLES[key]}</h2>'
-                        f'<p class="brief-section-tag">{_TAGLINES[key]}</p>{body}</section>')
+    sections = [_dashboard_section(shots), _risk_section(view, '../../risk/latest/risk_report.html')]
 
     toc = ''.join(f'<li><a href="#{k}">{t}</a></li>'
-                  for k, t in [('dashboard', 'The dashboard')]
-                  + [(k, _TITLES[k]) for k in ('slip', 'loss', 'competitive') if k in reports])
-    body = ('<p class="lead">One brief for the week: the GTM dashboard and every risk report, '
-            'self-contained — no server, no data feeds.</p>'
-            + _ledger(reports) + _top_risks(reports) + f'<ul class="toc">{toc}</ul>'
+                  for k, t in [('dashboard', 'The dashboard'), ('risk', 'Risk report')])
+    body = ('<p class="lead">One brief for the week: the GTM dashboard and the combined risk '
+            'report, self-contained — no server, no data feeds.</p>'
+            + _ledger(view) + _top_risks(view) + f'<ul class="toc">{toc}</ul>'
             + ''.join(sections))
     html = _TEMPLATE.format(title=f'The Weekly Risk Brief — {date}', css=_CSS + _EXTRA_CSS,
                             dateline=dt.datetime.strptime(date, '%Y-%m-%d').strftime('%b %d, %Y'),

@@ -18,6 +18,12 @@ def test_publish_writes_latest_and_dated_archive(tmp_path):
     assert out["md_latest"] == md_latest and out["date"] == "2026-08-01"
     assert out["pdf_latest"] is None
 
+def test_report_paths_html_convention(tmp_path):
+    latest, arch = pr.report_paths("risk", "risk_report", "html", date="2026-08-05", out_root=tmp_path)
+    assert latest == tmp_path / "reports" / "risk" / "latest" / "risk_report.html"
+    assert arch == tmp_path / "reports" / "risk" / "archive" / "2026-08-05" / "risk_report_2026-08-05.html"
+    assert latest.parent.is_dir() and arch.parent.is_dir()
+
 def test_pdf_rendered_and_nonempty(tmp_path):
     out = pr.publish_report("slip", "slip_strict", "# Title\n\ntext **bold**\n",
                             date="2026-08-01", out_root=tmp_path, pdf=True)
