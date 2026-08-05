@@ -2,7 +2,7 @@
 data/
 output/*
 !output/reports/
-models/
+/models/
 *.pkl
 __pycache__/
 .ipynb_checkpoints/
