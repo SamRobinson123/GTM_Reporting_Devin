@@ -57,6 +57,7 @@ grain, sorted by Geo then NACV descending, **no top-N cap**. Each candidate carr
 | `stage` / `stage_age_days` · `deal_type` / `segment` / `source` · `close_date` / `created_date` | Enrichment |
 | `calls` | **All** the deal's calls, **newest first** — each `{call_time, clari_url, summary}`. Index 0 is most recent. |
 | `opp_notes` | **AE / SFDC opportunity notes** — all of `{next_step, next_steps_history, next_steps_last_updated, sa_next_steps, manager_notes, ae_notes, competitive_environment_notes, description, loss_notes, technical_win_loss_comments}` (each `null` when blank), plus **`next_steps_log`**: `next_steps_history` parsed into a **newest-first list of `{date, author, text}`**. Read **every** field, not just `next_step` or the booleans — the governing signal often lives in `sa_next_steps`, `manager_notes`, or an older log entry. |
+| `opp_notes.<field>_history` | Up to 5 most recent changes to that note field, newest first, each `{date, changed_by, old_value, new_value}`. `changed_by` is a raw SFDC user ID, not a name — never resolve or invent one. Use to judge a note's freshness and whether it's been superseded — not new evidence itself. |
 | `slip_timing_hits` / `notes_timing_hits` | **Triage aid** — later-than-quarter phrasing in calls / notes (each `{call_time or field, date?, snippet}`). Non-empty = read closely; empty ≠ cleared, still confirm. **Not the verdict.** |
 | `competitors_named` / `competitor_hits` / `diy_hits` | **Triage aid** — rival tools and build-in-house language across calls. **Triage over-fires by design** (open-source names, "Monte Carlo" the vendor vs the method) — confirm in the call before flagging. |
 | `refusal_hits` | **Triage aid** — sentences/notes stating the customer will not buy, any reason — each `{source: 'call'|'note', call_time or field, date?, snippet}`. |
@@ -126,6 +127,15 @@ rather than the purchase, or a seller's pitch rather than the customer's stance.
   **newer** call or note hasn't retracted or resolved the signal. If the newest evidence walks it
   back, don't flag it, whatever older evidence said. If nothing newer contradicts an older
   signal, it still stands — but always cite the most recent evidence that supports the verdict.
+- **Check a note's lineage before leaning on it.** When a note field is meaningful evidence for
+  any of the three rubrics, look at its `<field>_history` before citing it. If the history shows
+  the field was edited *after* the wording you're relying on, read the newer `new_value` — it may
+  have already resolved or changed the picture. If the current value has sat unedited for many
+  months (compare `next_steps_last_updated` / the top history entry's `date` against the deal's
+  other recent activity) while newer calls show the deal has moved on, treat the note as stale
+  supporting color rather than fresh evidence — cite the newer call instead, or note in `why` that
+  the note is stale. Lineage is a credibility check on a note already in evidence, not a new
+  source of flags on its own.
 
 ---
 
