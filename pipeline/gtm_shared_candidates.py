@@ -35,6 +35,21 @@ NOTE_FIELDS = [
     ('technical_win_loss_comments',   'Technical_Win_Loss_Comments'),
 ]
 
+# Maps the SFDC field-history Field value -> the opp_notes key it corresponds to. NextStep has
+# no __c suffix; the 8 custom fields do. See gtm-context/gtm/context/tables/opportunity-field-history.md.
+HISTORY_FIELD_MAP = {
+    'NextStep': 'next_step',
+    'Next_Steps_History__c': 'next_steps_history',
+    'SA_Next_Steps__c': 'sa_next_steps',
+    'Manager_Notes__c': 'manager_notes',
+    'Account_Executive_notes__c': 'ae_notes',
+    'Competitive_Environment_Notes__c': 'competitive_environment_notes',
+    'Description': 'description',
+    'Loss_Notes__c': 'loss_notes',
+    'Technical_Win_Loss_Comments__c': 'technical_win_loss_comments',
+}
+HISTORY_CAP = 5
+
 def _clean(v):
     if v is None or (isinstance(v, float) and pd.isna(v)):
         return None
@@ -60,6 +75,39 @@ def _opp_notes(row_get):
     notes['next_steps_last_updated'] = str(pd.to_datetime(lu).date()) if pd.notna(lu) else None
     notes['next_steps_log'] = _parse_history(notes.get('next_steps_history'))
     return notes
+
+def _history_sql(opp_ids):
+    ids = ",".join("'" + i.replace("'", "''") + "'" for i in opp_ids)
+    fields = ",".join(f"'{f}'" for f in HISTORY_FIELD_MAP)
+    return f"""
+SELECT OpportunityId, Field, OldValue, NewValue, CreatedDate, CreatedById
+FROM [sfdc_trf].[opportunity_field_history_live]
+WHERE OpportunityId IN ({ids}) AND Field IN ({fields})
+ORDER BY OpportunityId, Field, CreatedDate DESC
+"""
+
+def _default_history_pull(opp_ids):
+    return pd.read_sql(_history_sql(opp_ids), _conn(SYNAPSE_CONN_STR))
+
+def _attach_notes_history(cands, hist_df):
+    """Mutates each candidate's opp_notes in place, adding one <key>_history list (newest
+    first, capped at HISTORY_CAP) per NOTE_FIELDS entry -- [] when a field has no history rows."""
+    grouped = {}
+    if hist_df is not None and not hist_df.empty:
+        hist_df = hist_df.sort_values('CreatedDate', ascending=False)
+        for (oid, field), g in hist_df.groupby(['OpportunityId', 'Field']):
+            key = HISTORY_FIELD_MAP.get(field)
+            if not key:
+                continue
+            entries = [{'date': str(pd.to_datetime(r['CreatedDate']).date()),
+                        'changed_by': r['CreatedById'],
+                        'old_value': _clean(r['OldValue']), 'new_value': _clean(r['NewValue'])}
+                       for _, r in g.head(HISTORY_CAP).iterrows()]
+            grouped.setdefault(oid, {})[key] = entries
+    for c in cands:
+        field_hist = grouped.get(c['opportunity_id'], {})
+        for key in HISTORY_FIELD_MAP.values():
+            c['opp_notes'][f'{key}_history'] = field_hist.get(key, [])
 
 def _token():
     from azure.identity import AzureCliCredential   # process_timeout=60: default 10s is flaky here
@@ -140,10 +188,11 @@ def _default_live_pull():
 
 _OUT_REPORT, _OUT_NAME = 'shared', 'gtm_candidates.json'
 
-def build_base_candidates(out_root=None, live_pull=None):
+def build_base_candidates(out_root=None, live_pull=None, history_pull=None):
     """Live-pulls (or falls back to cache on failure) and writes the shared base candidate JSON.
     Returns (data, fresh) where data = {'meta':..., 'candidates':[...]} and fresh is a bool."""
     live_pull = live_pull or _default_live_pull
+    history_pull = history_pull or _default_history_pull
     out = data_path(_OUT_REPORT, _OUT_NAME, out_root=out_root)
     try:
         calls, opps = live_pull()
@@ -154,6 +203,14 @@ def build_base_candidates(out_root=None, live_pull=None):
             data['meta'] = {**data['meta'], 'data': 'cached'}
             return data, False
         raise
+
+    opp_ids = calls['opp_id'].dropna().unique().tolist()
+    try:
+        hist_df = history_pull(opp_ids)
+    except Exception as e:
+        print(f"HISTORY PULL FAILED: {e}\nContinuing without note history.", file=sys.stderr)
+        hist_df = pd.DataFrame(columns=['OpportunityId', 'Field', 'OldValue', 'NewValue',
+                                         'CreatedDate', 'CreatedById'])
 
     opps = opps.drop_duplicates('Opportunity_Id')
     opps['NACV'] = opps['Total_NACV'].fillna(opps['NACV_live']).fillna(0.0)
@@ -185,6 +242,8 @@ def build_base_candidates(out_root=None, live_pull=None):
             'opp_notes': _opp_notes(o.get),
         })
 
+    _attach_notes_history(cands, hist_df)
+
     cands.sort(key=lambda c: (c['geo'], -c['nacv']))
     geos = sorted({c['geo'] for c in cands})
     meta = {
@@ -199,7 +258,7 @@ def build_base_candidates(out_root=None, live_pull=None):
     out.write_text(json.dumps(data, indent=2, default=str))
     return data, True
 
-def get_base_candidates(out_root=None, live_pull=None, max_cache_age_seconds=1800, force_live=False):
+def get_base_candidates(out_root=None, live_pull=None, history_pull=None, max_cache_age_seconds=1800, force_live=False):
     """Loads the shared base candidates. If a cached copy exists and is younger than
     max_cache_age_seconds, reuses it WITHOUT calling live_pull (this is what lets three skill
     scripts run back-to-back with exactly one live DB pull). Pass force_live=True to bypass."""
@@ -213,7 +272,7 @@ def get_base_candidates(out_root=None, live_pull=None, max_cache_age_seconds=180
                 return cached, True
         except Exception:
             pass
-    return build_base_candidates(out_root=out_root, live_pull=live_pull)
+    return build_base_candidates(out_root=out_root, live_pull=live_pull, history_pull=history_pull)
 
 if __name__ == '__main__':
     data, fresh = get_base_candidates()
