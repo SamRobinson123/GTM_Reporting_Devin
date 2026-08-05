@@ -2,7 +2,7 @@
 
 **When to load**: Any task that reasons about *competitive threat* or *build-vs-buy* risk in a
 deal — e.g. "which deals mention a competitor", "who are we losing to", "customers talking about
-building their own testing", win/loss by competitor. Primary consumer: `gtm-competitive-risk-report`.
+building their own testing", win/loss by competitor. Primary consumer: `gtm-risk-report`.
 **Nature**: Reference knowledge, not a data contract — it names products and rivals so call-text
 signals can be recognized and mapped to the threatened product. Vendor/market landscape as of
 mid-2026; refresh the competitor lists periodically (see Sources at the bottom).

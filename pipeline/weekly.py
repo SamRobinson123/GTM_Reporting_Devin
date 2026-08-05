@@ -1,11 +1,11 @@
 """Monday reporting cycle, in two stages around the judgment step.
 
-  python pipeline/weekly.py prep    # queries + model + dashboard JSON + candidate sets
-  <agent runs gtm-slip-risk-report, gtm-loss-risk-report, gtm-competitive-risk-report>
-  python pipeline/weekly.py brief   # dashboard screenshots + per-report HTML + one weekly brief
+  python pipeline/weekly.py prep    # queries + model + dashboard JSON + candidate set
+  <agent runs gtm-risk-report>
+  python pipeline/weekly.py brief   # risk report + dashboard screenshots + one weekly brief
 
-`prep` and `brief` are deterministic; the middle stage needs an agent because the three skills read
-call transcripts and judge them. See .claude/skills/gtm-weekly-cycle/SKILL.md for the full loop.
+`prep` and `brief` are deterministic; the middle stage needs an agent because gtm-risk-report reads
+call transcripts and judges them. See .claude/skills/gtm-weekly-cycle/SKILL.md for the full loop.
 """
 import argparse
 import subprocess
@@ -15,9 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NOTEBOOK = 'notebooks/win_probability.ipynb'
 SELECTORS = [
-    '.claude/skills/gtm-slip-risk-report/scripts/select_slip_candidates.py',
-    '.claude/skills/gtm-loss-risk-report/scripts/select_loss_candidates.py',
-    '.claude/skills/gtm-competitive-risk-report/scripts/select_competitive_candidates.py',
+    '.claude/skills/gtm-risk-report/scripts/select_risk_candidates.py',
 ]
 
 
@@ -49,21 +47,24 @@ def prep(skip_pull=False):
     _step('Step 6: pipe create', pipe_create)
     for script in SELECTORS:
         _step(f'Candidates: {Path(script).stem}', lambda s=script: _run(sys.executable, s))
-    print('prep done. Now run the three gtm-*-risk-report skills, then: python pipeline/weekly.py brief')
+    print('prep done. Now run the gtm-risk-report skill, then: python pipeline/weekly.py brief')
 
 
 def brief():
-    """Everything downstream of the skills' markdown: the multi-page dashboard pages, dashboard
-    screenshots, and the single self-contained weekly brief."""
-    from render_dashboard import render_dashboard
+    """Everything downstream of the skill's judgment artifact: the single risk report, dashboard
+    screenshots, and the self-contained weekly brief."""
+    from render_risk_report import render_risk_report
     from capture_dashboard import capture_dashboard
     from weekly_brief import load_reports, render_weekly_brief
 
-    reports = _step('Load risk reports', load_reports)
+    try:
+        _step('Render risk report', render_risk_report)
+    except FileNotFoundError:
+        sys.exit('No risk judgments in output/data/risk/ — run the gtm-risk-report skill first.')
+    reports = _step('Load risk report', load_reports)
     if not reports:
-        sys.exit('No reports in output/reports/*/latest/ — run the three gtm-*-risk-report skills first.')
+        sys.exit('No risk judgments in output/data/risk/ — run the gtm-risk-report skill first.')
     print(f'Loaded: {", ".join(sorted(reports))}')
-    _step('Render dashboard report pages', lambda: render_dashboard(reports))
     shots = _step('Capture dashboard screenshots', capture_dashboard)
     written = _step('Render weekly brief', lambda: render_weekly_brief(reports, shots))
     print(f'Weekly brief: {written["latest"]}\nArchived: {written["archive"]}')

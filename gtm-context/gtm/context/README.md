@@ -101,7 +101,7 @@ README.md  (you are here)
 ├── reference/
 │   └── tricentis-competitive.md ← what Tricentis sells + competitor landscape + build-vs-buy
 │                                   signals; recognizes rival/DIY mentions in call text
-│                                   used by → gtm-competitive-risk-report skill
+│                                   used by → gtm-risk-report skill
 │
 └── loops/
     └── loop-engineering.md ← tool-agnostic reference for designing autonomous loops

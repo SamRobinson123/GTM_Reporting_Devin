@@ -2,8 +2,8 @@
 # Weekly GTM reporting cycle, run locally (macOS/Linux) where the VPN and `az login` already work.
 # Logs to output/logs/weekly-<date>.log. Schedule it with cron/launchd -- see docs at the bottom.
 #
-#   scripts/run_weekly.sh              # prep -> the three risk skills (via Claude Code) -> brief
-#   scripts/run_weekly.sh --no-agent   # prep only; run the three skills and the brief yourself
+#   scripts/run_weekly.sh              # prep -> the risk skill (via Claude Code) -> brief
+#   scripts/run_weekly.sh --no-agent   # prep only; run the risk skill and the brief yourself
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
@@ -24,12 +24,12 @@ fi
 $PY pipeline/weekly.py prep || { echo "ABORT: prep failed; not publishing a brief off stale data."; exit 1; }
 
 AGENT_PROMPT='Run the gtm-weekly-cycle skill for this repo, starting at step 3: pipeline/weekly.py prep
-has ALREADY run successfully, so do not re-run it. Run gtm-slip-risk-report, gtm-loss-risk-report and
-gtm-competitive-risk-report (publishing empty reports as zero, never skipping one), then run
-`python pipeline/weekly.py brief`. Finish by printing the brief path and each report headline.'
+has ALREADY run successfully, so do not re-run it. Run the gtm-risk-report skill (publishing an
+empty report as zero, never skipping it), then run `python pipeline/weekly.py brief`. Finish by
+printing the brief path and the risk report headline.'
 
 if [ "${1:-}" = "--no-agent" ]; then
-  echo "Skipping the judgment stage (--no-agent). Run the three gtm-*-risk-report skills, then:"
+  echo "Skipping the judgment stage (--no-agent). Run the gtm-risk-report skill, then:"
   echo "  $PY pipeline/weekly.py brief"
   exit 0
 elif command -v claude >/dev/null 2>&1; then
@@ -38,12 +38,13 @@ elif command -v claude >/dev/null 2>&1; then
     exit 1
   }
 else
-  echo "Claude Code ('claude') not found -- the three risk reports need an agent to judge the calls."
-  echo "Run them yourself, then: $PY pipeline/weekly.py brief"
+  echo "Claude Code ('claude') not found -- the risk report needs an agent to judge the calls."
+  echo "Run it yourself, then: $PY pipeline/weekly.py brief"
   exit 1
 fi
 
 echo "Brief: output/reports/weekly/latest/gtm_weekly_brief.html"
+echo "Risk report: output/reports/risk/latest/risk_report.html"
 
 # Schedule (Mondays 06:00 local):
 #   cron:    0 6 * * 1  /full/path/to/repo/scripts/run_weekly.sh
