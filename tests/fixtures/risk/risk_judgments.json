@@ -1,0 +1,48 @@
+{
+  "meta": {"candidates_total": 2, "triaged_total": 1, "quarter": "Q3 FY26", "data": "freshly pulled"},
+  "deals": [
+    {
+      "opportunity_id": "OID1",
+      "read_log": {"calls_read": ["2026-07-29 14:02:00", "2026-07-14 10:30:00"], "single_pass": true},
+      "badges": ["loss", "competitive"],
+      "verdicts": {
+        "slip": {"flagged": false, "why_not": "No timing signal; deal is dying, not delayed."},
+        "loss": {"flagged": true, "severity": "strong", "bar": "committed-to-competitor",
+                 "verdict": "Customer committed to a competitor",
+                 "why": "Bake-off decided for Katalon and contract terms are being finalized."},
+        "competitive": {"flagged": true, "severity": "strong", "kind": "competitor",
+                        "competitors": ["Katalon", "Worksoft"],
+                        "verdict": "Rival named in 2 calls this quarter",
+                        "why": "Katalon already deployed with their DevOps group."}
+      },
+      "evidence": [
+        {"badge": "loss", "source": "call", "call_time": "2026-07-29 14:02:00",
+         "clari_url": "https://clari.example/1", "speaker": "Sarah Kim", "role": "Procurement Lead",
+         "date": "2026-07-29",
+         "context": "We've gone back and forth on this for a month, but I want to be straight with you -- the team ran the bake-off last week and we've selected Katalon for the enterprise rollout. It came down to their existing footprint with our DevOps group.",
+         "highlights": [{"text": "we've selected Katalon", "nth": 1}]},
+        {"badge": "loss", "source": "note", "field": "loss_notes", "author": "J. Alvarez", "date": "2026-07-30",
+         "context": "Confirmed verbally they signed intent to proceed with Katalon.",
+         "highlights": [{"text": "signed intent to proceed with Katalon", "nth": 1}]},
+        {"badge": "competitive", "source": "call", "call_time": "2026-07-14 10:30:00",
+         "clari_url": "https://clari.example/2", "speaker": "Marcus Webb", "role": "Champion",
+         "date": "2026-07-14",
+         "context": "Just so you have the full picture, we are comparing you against Worksoft on the automation side.",
+         "highlights": [{"text": "comparing you against Worksoft", "nth": 1}]}
+      ]
+    },
+    {
+      "opportunity_id": "OID2",
+      "read_log": {"calls_read": ["2026-07-20 09:00:00"], "single_pass": true},
+      "badges": [],
+      "verdicts": {
+        "slip": {"flagged": false, "why_not": "No timing signal."},
+        "loss": {"flagged": false, "why_not": "No refusal or competitor decision."},
+        "competitive": {"flagged": false, "why_not": "No rival or DIY mention."}
+      },
+      "evidence": []
+    }
+  ],
+  "watch_list": [],
+  "unjudged": []
+}

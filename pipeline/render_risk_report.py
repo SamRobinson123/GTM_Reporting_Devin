@@ -80,7 +80,7 @@ def _resolve_highlight_span(context, highlight):
     span = _nth_span(re.escape(text), re.I)
     if span:
         return (*span, 'case-insensitive')
-    ws_pattern = re.sub(r'\s+', r'\\s+', re.escape(text))
+    ws_pattern = r'\s+'.join(re.escape(part) for part in text.split())
     span = _nth_span(ws_pattern, re.I)
     if span:
         return (*span, 'whitespace-tolerant')

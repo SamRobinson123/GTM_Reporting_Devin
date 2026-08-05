@@ -51,7 +51,7 @@ def _resolve_highlight(context, highlight):
         return 'exact'
     if _find_nth(context, text, re.I):
         return 'case-insensitive'
-    ws_pattern = re.sub(r'\s+', r'\\s+', re.escape(text))
+    ws_pattern = r'\s+'.join(re.escape(part) for part in text.split())
     matches = list(re.finditer(ws_pattern, context, re.I))
     if len(matches) >= nth:
         return 'whitespace-tolerant'
