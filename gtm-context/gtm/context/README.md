@@ -44,6 +44,7 @@ below tells you exactly what to load.
 | Running the full pipeline | `analysis/gtm-dashboard.md` (pipeline section) |
 | Adding a new table context file | `sql/conventions.md` — follow the same contract format |
 | Competitor threat / build-vs-buy risk in deals | `reference/tricentis-competitive.md` |
+| Note change lineage / staleness check on an AE note | `tables/opportunity-field-history.md` |
 | Designing an autonomous loop / scheduled automation | `loops/loop-engineering.md` |
 
 ---
