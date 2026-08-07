@@ -1,18 +1,18 @@
 # Product-Level Bookings & Pipeline — sku_nacv_fact
 
 **When to load**: Live product-level bookings, open pipeline by product, any query against `[src].[sku_nacv_fact]`.  
-**Requires first**: `sql/conventions.md`  
-**Also load**: `tables/territory-mapping.md` for geo grouping · `tables/opp-daily-snapshot.md` for age features (Stage_Age, S1_Age)  
-**Not for**: Current opp-level state → `tables/opportunity.md` · Historical trend → `tables/opp-daily-snapshot.md`
+**Requires first**: [`sql/conventions.md`](../sql/conventions.md)  
+**Also load**: [`tables/territory-mapping.md`](territory-mapping.md) for geo grouping · [`tables/opp-daily-snapshot.md`](opp-daily-snapshot.md) for age features (Stage_Age, S1_Age)  
+**Not for**: Current opp-level state → [`tables/opportunity.md`](opportunity.md) · Historical trend → [`tables/opp-daily-snapshot.md`](opp-daily-snapshot.md)
 
 **Primary table**: `[src].[sku_nacv_fact]` alias `N`  
 **Joins**: `[rep].[trf_marketing_opps_dimension]` alias `M` · `[src].[trf_account_dimension]` alias `acc`  
 **Row grain**: One row per opportunity line item (product SKU per deal)  
 **Use for**: Live product-level NACV, bookings actuals, open pipeline by product  
-**Related**: `sql/conventions.md` · `tables/opportunity.md` (opp-level joins) · `tables/territory-mapping.md`
+**Related**: [`sql/conventions.md`](../sql/conventions.md) · [`tables/opportunity.md`](opportunity.md) (opp-level joins) · [`tables/territory-mapping.md`](territory-mapping.md)
 
 > This is the **live actuals calculator** — use this for current bookings and pipeline by product.  
-> For historical trend and QoQ lookback use `tables/opp-daily-snapshot.md` instead.
+> For historical trend and QoQ lookback use [`tables/opp-daily-snapshot.md`](opp-daily-snapshot.md) instead.
 
 ---
 
@@ -360,7 +360,7 @@ ORDER BY Product_NACV DESC
 
 ## Handoff
 
-- Need geo columns (Geo, Region, Territory) → load `tables/territory-mapping.md`
-- Need Stage_Age or S1_Age features → load `tables/opp-daily-snapshot.md`
-- Building the win probability model → load `models/win-probability-design.md`
-- Building the full pipeline → load `analysis/gtm-dashboard.md`
+- Need geo columns (Geo, Region, Territory) → load [`tables/territory-mapping.md`](territory-mapping.md)
+- Need Stage_Age or S1_Age features → load [`tables/opp-daily-snapshot.md`](opp-daily-snapshot.md)
+- Building the win probability model → load [`models/win-probability-design.md`](../models/win-probability-design.md)
+- Building the full pipeline → load [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md)

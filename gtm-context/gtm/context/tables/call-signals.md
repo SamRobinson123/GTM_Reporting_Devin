@@ -1,15 +1,15 @@
 # Call Signals — call_signals_features.csv
 
 **When to load**: Any task using call sentiment data — signal analysis, model features, dashboard signal view.  
-**Source**: `data/call_signals_features.csv`, derived from `data/call_summaries.csv` — see `tables/call-transcripts.md` for the live Synapse pull, and `pipeline/extract_signals.py` for the keyword-match extraction  
+**Source**: `data/call_signals_features.csv`, derived from `data/call_summaries.csv` — see [`tables/call-transcripts.md`](call-transcripts.md) for the live Synapse pull, and `pipeline/extract_signals.py` for the keyword-match extraction  
 **Join key**: `opp_id` → `[sfdc_trf].[opportunity_live].Id` and `[src].[sku_nacv_fact].Opportunity_id`  
-**Used by**: `analysis/gtm-dashboard.md` (dashboard signal view + agent layer) — **not** the win-probability model
+**Used by**: [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md) (dashboard signal view + agent layer) — **not** the win-probability model
 
 **Row grain**: One row per opportunity — `opp_id` is unique  
 **Rows**: 3,359 opportunities (as of the last `pipeline/pull_call_summaries.py` run — recompute after every pull, this drifts with call volume)  
 **All signal columns**: Binary integers (0 or 1) — no nulls  
 **Join key**: `opp_id` → `[sfdc_trf].[opportunity_live].Id` · `[src].[sku_nacv_fact].Opportunity_id`  
-**Related**: `tables/opportunity.md` · `tables/sku-nacv-fact.md` · `tables/call-transcripts.md` · `models/win-probability-design.md`
+**Related**: [`tables/opportunity.md`](opportunity.md) · [`tables/sku-nacv-fact.md`](sku-nacv-fact.md) · [`tables/call-transcripts.md`](call-transcripts.md) · [`models/win-probability-design.md`](../models/win-probability-design.md)
 
 > Fully automated now — no manual CSV upload. `pipeline/run.py` runs
 > `pull_call_summaries.py` (Synapse serverless pull → `data/call_summaries.csv`) then
@@ -122,13 +122,13 @@ df['net_signal'] = df['win_score'] - df['risk_score']  # positive = net win sent
 ## Call signals are NOT model features
 
 Call signals are **not** inputs to the win-probability logistic regression in
-`models/win-probability-design.md`. They are consumed by a **separate agent layer**
+[`models/win-probability-design.md`](../models/win-probability-design.md). They are consumed by a **separate agent layer**
 that reads each opportunity's calls, documents them, and flags positive/negative
 factors tied to the deal. Keep them out of the model's training and scoring
 feature matrix.
 
 Use them instead for:
-- the dashboard call-sentiment view (`analysis/gtm-dashboard.md`)
+- the dashboard call-sentiment view ([`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md))
 - agent-generated flags and narrative per opportunity
 - the composite `risk_score` / `win_score` / `net_signal` rollups (above)
 
@@ -150,6 +150,6 @@ signals = 0 after the left-join fill — treat 0 as "no signal detected," not mi
 
 ## Handoff
 
-- Call signals are **not** model features — the model layer is `models/win-probability-design.md`, kept separate
-- Building the full pipeline → load `analysis/gtm-dashboard.md`
+- Call signals are **not** model features — the model layer is [`models/win-probability-design.md`](../models/win-probability-design.md), kept separate
+- Building the full pipeline → load [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md)
 - When Synapse is available → replace `pd.read_csv` with a SQL pull and update join pattern here

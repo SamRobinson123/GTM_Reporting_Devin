@@ -1,14 +1,14 @@
 # Win Probability Model — Design & Context
 
 **When to load**: Before writing any model code. Defines target variable, features, data sources, train/score split.  
-**Requires**: `tables/sku-nacv-fact.md` (categorical features) · `tables/opp-daily-snapshot.md` (age features)  
-**Note**: `tables/call-signals.md` is **not** a feature source — call signals are a separate agent layer, not model inputs.  
-**Then load**: `models/implementation.md` for the actual Python code  
-**Used by**: `analysis/gtm-dashboard.md` (pipeline integration)
+**Requires**: [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) (categorical features) · [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md) (age features)  
+**Note**: [`tables/call-signals.md`](../tables/call-signals.md) is **not** a feature source — call signals are a separate agent layer, not model inputs.  
+**Then load**: [`models/implementation.md`](implementation.md) for the actual Python code  
+**Used by**: [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md) (pipeline integration)
 
 **Goal**: Score every open opportunity with a probability of closing won  
 **Algorithm**: Logistic regression — chosen for simplicity, interpretability, and auditability  
-**Related**: `tables/sku-nacv-fact.md` (features) · `tables/opp-daily-snapshot.md` (age features) · `models/implementation.md` (code)
+**Related**: [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) (features) · [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md) (age features) · [`models/implementation.md`](implementation.md) (code)
 
 ---
 
@@ -53,7 +53,7 @@ the deal. Do not join them into the training or scoring feature matrix.
 
 They live alongside the model in the output (`gtm_intel.parquet`) purely for the
 dashboard sentiment view and the agent's narrative — the model never sees them.
-See `tables/call-signals.md` for how that signal layer is produced and consumed.
+See [`tables/call-signals.md`](../tables/call-signals.md) for how that signal layer is produced and consumed.
 
 ### Numeric — from `[rep].[trf_opp_daily_snapshot_new]`
 
@@ -119,7 +119,7 @@ Retraining is a single `.fit()` call on the updated closed population — no arc
 
 ## Handoff
 
-- Ready to write code → load `models/implementation.md`
-- Need feature source details → `tables/sku-nacv-fact.md` (categorical) · `tables/opp-daily-snapshot.md` (age)
-- Call signals are **not** model features → see `tables/call-signals.md` for the separate agent layer
-- Integrating into the full pipeline → load `analysis/gtm-dashboard.md`
+- Ready to write code → load [`models/implementation.md`](implementation.md)
+- Need feature source details → [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) (categorical) · [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md) (age)
+- Call signals are **not** model features → see [`tables/call-signals.md`](../tables/call-signals.md) for the separate agent layer
+- Integrating into the full pipeline → load [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md)

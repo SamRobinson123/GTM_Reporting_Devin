@@ -1,9 +1,9 @@
 # SQL Conventions
 
 **When to load this file**: Before writing ANY SQL query against any GTM table.  
-**Loaded by**: `README.md` task map — every SQL task starts here.  
+**Loaded by**: [`README.md`](../README.md) task map — every SQL task starts here.  
 **Then load**: The relevant table file(s) from `tables/` for column names and join patterns.  
-**Do not load**: `sql/patterns.md` unless you need a ready-to-run template — conventions are sufficient for writing new queries.
+**Do not load**: [`sql/patterns.md`](patterns.md) unless you need a ready-to-run template — conventions are sufficient for writing new queries.
 
 Universal rules for every query in this GTM system. These rules apply to all tables.
 
@@ -84,7 +84,7 @@ LEFT JOIN [sharepoint].[Map_Booking_Team_Static_live] bts
 ```
 
 Use `LEFT JOIN` — opportunities with no active mapping must appear as `'Unassigned'`, not be dropped.
-See `tables/territory-mapping.md` for the full column reference.
+See [`tables/territory-mapping.md`](../tables/territory-mapping.md) for the full column reference.
 
 ---
 
@@ -108,5 +108,5 @@ Some text columns contain artifacts — exclude or treat as NULL:
 
 After reading this file:
 - For column names and join keys → load the relevant `tables/` file
-- For ready-to-run query templates → load `sql/patterns.md`
-- For geo grouping in any query → load `tables/territory-mapping.md`
+- For ready-to-run query templates → load [`sql/patterns.md`](patterns.md)
+- For geo grouping in any query → load [`tables/territory-mapping.md`](../tables/territory-mapping.md)

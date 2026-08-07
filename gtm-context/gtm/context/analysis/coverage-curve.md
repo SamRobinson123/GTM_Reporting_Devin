@@ -1,13 +1,13 @@
 # Coverage Curve — Context
 
 **When to load**: Building or understanding coverage metrics — open pipe, booked, LTB, coverage multiple, WoW delta.  
-**Requires**: `tables/opp-daily-snapshot.md` (primary data source) · `tables/territory-mapping.md` (geo breakdown)  
-**Used by**: `analysis/gtm-dashboard.md` (coverage view in the dashboard)  
+**Requires**: [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md) (primary data source) · [`tables/territory-mapping.md`](../tables/territory-mapping.md) (geo breakdown)  
+**Used by**: [`analysis/gtm-dashboard.md`](gtm-dashboard.md) (coverage view in the dashboard)  
 **This is NOT**: A forecast or recommendation engine — it is purely observational point-in-time pipeline state.
 
 **What this is**: A point-in-time view of pipeline health using the daily snapshot table.  
 **Core question**: At any given week of a quarter, how much open pipe do we have relative to what's still left to book?  
-**Related tables**: `tables/opp-daily-snapshot.md` (primary) · `tables/sku-nacv-fact.md` (live booked) · `tables/territory-mapping.md`
+**Related tables**: [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md) (primary) · [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) (live booked) · [`tables/territory-mapping.md`](../tables/territory-mapping.md)
 
 ---
 
@@ -180,6 +180,6 @@ Conversion has degraded year-over-year — this is real, not a calculation artif
 
 ## Handoff
 
-- Building the full GTM intelligence dashboard → load `analysis/gtm-dashboard.md`
-- Need snapshot table column details → load `tables/opp-daily-snapshot.md`
-- Need geo breakdown → load `tables/territory-mapping.md`
+- Building the full GTM intelligence dashboard → load [`analysis/gtm-dashboard.md`](gtm-dashboard.md)
+- Need snapshot table column details → load [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md)
+- Need geo breakdown → load [`tables/territory-mapping.md`](../tables/territory-mapping.md)

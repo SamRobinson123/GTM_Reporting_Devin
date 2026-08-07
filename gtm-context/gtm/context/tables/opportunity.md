@@ -1,14 +1,14 @@
 # Opportunity Table — opportunity_live
 
 **When to load**: Current opp-level pipeline state, win/loss analysis, MEDDPICC, partner fields, people fields.  
-**Requires first**: `sql/conventions.md`  
-**Also load**: `tables/territory-mapping.md` for geo grouping  
-**Not for**: Product-level bookings → `tables/sku-nacv-fact.md` · Historical trend → `tables/opp-daily-snapshot.md`
+**Requires first**: [`sql/conventions.md`](../sql/conventions.md)  
+**Also load**: [`tables/territory-mapping.md`](territory-mapping.md) for geo grouping  
+**Not for**: Product-level bookings → [`tables/sku-nacv-fact.md`](sku-nacv-fact.md) · Historical trend → [`tables/opp-daily-snapshot.md`](opp-daily-snapshot.md)
 
 **Source table**: `[sfdc_trf].[opportunity_live]`  
 **Primary key**: `Id` (SFDC 18-char opportunity ID)  
 **Row grain**: One row per opportunity  
-**Related**: `sql/conventions.md` (rules) · `tables/territory-mapping.md` (geo join) · `sql/patterns.md` (query templates)
+**Related**: [`sql/conventions.md`](../sql/conventions.md) (rules) · [`tables/territory-mapping.md`](territory-mapping.md) (geo join) · [`sql/patterns.md`](../sql/patterns.md) (query templates)
 
 ---
 
@@ -31,7 +31,7 @@
 
 ## Stage and status
 
-Won/lost is determined by `StageName` — see `sql/conventions.md` for full stage logic.
+Won/lost is determined by `StageName` — see [`sql/conventions.md`](../sql/conventions.md) for full stage logic.
 
 | Column | Notes |
 |--------|-------|
@@ -72,7 +72,7 @@ Closed: Closed Won          (IsWon = 1)
 
 ## Financial fields
 
-See `sql/conventions.md` for the full hierarchy rule. Short version: use `Total_ARR__c` and `NACV__c`, never `Amount`.
+See [`sql/conventions.md`](../sql/conventions.md) for the full hierarchy rule. Short version: use `Total_ARR__c` and `NACV__c`, never `Amount`.
 
 ### Primary metrics
 
@@ -180,7 +180,7 @@ Each product has: `{Product}_ARR__c` · `{Product}_ATR__c` · `{Product}_Uplift_
 
 | Table | Alias | Join | What it adds |
 |-------|-------|------|-------------|
-| `[sharepoint].[Map_Booking_Team_Static_live]` | `bts` | `o.Bookings_Team_static__c = bts.Bookings_Team_Static AND bts.ActiveTeam = 'Active'` | Geo, Region, Territory, Product Family, FLM, VP — see `tables/territory-mapping.md` |
+| `[sharepoint].[Map_Booking_Team_Static_live]` | `bts` | `o.Bookings_Team_static__c = bts.Bookings_Team_Static AND bts.ActiveTeam = 'Active'` | Geo, Region, Territory, Product Family, FLM, VP — see [`tables/territory-mapping.md`](territory-mapping.md) |
 | `[sfdc_trf].[account_live]` | `a` | `o.AccountId = a.Id` | Industry, size, segment — *context file coming* |
 | `[sfdc_trf].[user_live]` | `u` | `o.OwnerId = u.Id` | AE details, manager, role — *context file coming* |
 | `[sfdc_trf].[contact_live]` | `c` | `o.ContactId = c.Id` | Primary contact — *context file coming* |
@@ -193,8 +193,8 @@ Each product has: `{Product}_ARR__c` · `{Product}_ATR__c` · `{Product}_Uplift_
 
 ## Handoff
 
-- Writing a query against this table → already have what you need + `sql/conventions.md`
-- Need geo/region/territory columns → load `tables/territory-mapping.md`
-- Need product-level ARR breakdown → load `tables/sku-nacv-fact.md` instead
-- Need historical pipeline state → load `tables/opp-daily-snapshot.md` instead
-- Building the win probability model → load `models/win-probability-design.md`
+- Writing a query against this table → already have what you need + [`sql/conventions.md`](../sql/conventions.md)
+- Need geo/region/territory columns → load [`tables/territory-mapping.md`](territory-mapping.md)
+- Need product-level ARR breakdown → load [`tables/sku-nacv-fact.md`](sku-nacv-fact.md) instead
+- Need historical pipeline state → load [`tables/opp-daily-snapshot.md`](opp-daily-snapshot.md) instead
+- Building the win probability model → load [`models/win-probability-design.md`](../models/win-probability-design.md)

@@ -1,16 +1,16 @@
 # Daily Snapshot Opportunities — trf_opp_daily_snapshot_new
 
 **When to load**: Historical pipeline state, trend analysis, QoQ movement, coverage curve, stage age features for the model.  
-**Requires first**: `sql/conventions.md`  
-**Also load**: `tables/territory-mapping.md` for geo grouping  
-**Not for**: Current opp state → `tables/opportunity.md` · Live product bookings → `tables/sku-nacv-fact.md`  
+**Requires first**: [`sql/conventions.md`](../sql/conventions.md)  
+**Also load**: [`tables/territory-mapping.md`](territory-mapping.md) for geo grouping  
+**Not for**: Current opp state → [`tables/opportunity.md`](opportunity.md) · Live product bookings → [`tables/sku-nacv-fact.md`](sku-nacv-fact.md)  
 **Key distinction**: `snapshot_date` here is a BUSINESS date (use it). `snaplogic_extract_date` in `opportunity_live` is ETL infrastructure (ignore it).
 
 **Source table**: `[rep].[trf_opp_daily_snapshot_new]`  
 **Alias**: `snap`  
 **Row grain**: One row per opportunity per `snapshot_date` — this table is intentionally multi-row per opp  
 **Primary key**: `Opp_Id` + `snapshot_date`  
-**Related**: `sql/conventions.md` · `tables/opportunity.md` (live opp data) · `tables/territory-mapping.md` (geo join)
+**Related**: [`sql/conventions.md`](../sql/conventions.md) · [`tables/opportunity.md`](opportunity.md) (live opp data) · [`tables/territory-mapping.md`](territory-mapping.md) (geo join)
 
 ---
 
@@ -351,7 +351,7 @@ appearing in the feed after they closed), where a single global `MAX(snapshot_da
 
 ## Handoff
 
-- Computing coverage curve → load `analysis/coverage-curve.md`
-- Need geo columns → load `tables/territory-mapping.md`
-- Need Stage_Age / S1_Age for model features → this file is the source; join to `tables/sku-nacv-fact.md`
-- Building the full pipeline → load `analysis/gtm-dashboard.md`
+- Computing coverage curve → load [`analysis/coverage-curve.md`](../analysis/coverage-curve.md)
+- Need geo columns → load [`tables/territory-mapping.md`](territory-mapping.md)
+- Need Stage_Age / S1_Age for model features → this file is the source; join to [`tables/sku-nacv-fact.md`](sku-nacv-fact.md)
+- Building the full pipeline → load [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md)

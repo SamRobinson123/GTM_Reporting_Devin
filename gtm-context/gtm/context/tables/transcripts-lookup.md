@@ -1,10 +1,10 @@
 # Transcripts Lookup — dimension tables (Opportunity · Employee · Call_Review · Account)
 
-**When to load**: You need to link a call back to its opportunity, account owner (employee), or account *within the transcript schema itself* — e.g. "which AE ran this call", "how many calls per account", building a call-level bridge. For the raw call **text** (`summary`) load `tables/call-transcripts.md` instead; for anything about the SFDC pipeline (real stage, ARR, geo) go to `tables/opportunity.md`.
+**When to load**: You need to link a call back to its opportunity, account owner (employee), or account *within the transcript schema itself* — e.g. "which AE ran this call", "how many calls per account", building a call-level bridge. For the raw call **text** (`summary`) load [`tables/call-transcripts.md`](call-transcripts.md) instead; for anything about the SFDC pipeline (real stage, ARR, geo) go to [`tables/opportunity.md`](opportunity.md).
 
-**Source**: `[transcripts_lookup].[Opportunity]` / `.[Employee]` / `.[Call_Review]` / `.[Account]`, in Synapse's **serverless "Built-in" (on-demand) pool**, database `AIDatabase` — *not* the dedicated pool `SYNAPSE_CONN_STR` points at. Same AAD identity / `az login` / token scope; only the host (`<workspace>-ondemand.sql.azuresynapse.net`) and `Database=AIDatabase` differ. See `tables/call-transcripts.md` → "Why this is a separate endpoint" for the connection-string derivation (`pipeline/pull_call_summaries.py::_serverless_conn_str`).
+**Source**: `[transcripts_lookup].[Opportunity]` / `.[Employee]` / `.[Call_Review]` / `.[Account]`, in Synapse's **serverless "Built-in" (on-demand) pool**, database `AIDatabase` — *not* the dedicated pool `SYNAPSE_CONN_STR` points at. Same AAD identity / `az login` / token scope; only the host (`<workspace>-ondemand.sql.azuresynapse.net`) and `Database=AIDatabase` differ. See [`tables/call-transcripts.md`](call-transcripts.md) → "Why this is a separate endpoint" for the connection-string derivation (`pipeline/pull_call_summaries.py::_serverless_conn_str`).
 
-**Related**: `tables/call-transcripts.md` (the `Call_Review`→`Call_Transcript` pull that produces `summary`) · `tables/opportunity.md` (the authoritative SFDC opp) · `models/win-probability-design.md` (why call *stage* is never a feature)
+**Related**: [`tables/call-transcripts.md`](call-transcripts.md) (the `Call_Review`→`Call_Transcript` pull that produces `summary`) · [`tables/opportunity.md`](opportunity.md) (the authoritative SFDC opp) · [`models/win-probability-design.md`](../models/win-probability-design.md) (why call *stage* is never a feature)
 
 > **Physical shape**: these are serverless views/external tables over the lake. **Every column is `nvarchar(max)`, every column is nullable, and there are no primary keys, foreign keys, or column statistics.** Types below are *semantic* (what the value means), not declared SQL types. Because there are no stats, `JOIN`/`LEN()`/`GROUP BY` on these run slow — expect multi-minute serverless queries on the full tables.
 
@@ -29,7 +29,7 @@ One row per Clari-reviewed call. Carries the `opp_id` that ties a call to everyt
 
 | Column | Semantic | Notes |
 |--------|----------|-------|
-| `call_review_id` | string, unique | Natural key. Joins to `[transcripts_lookup].[Call_Transcript].call_review_id` for the `summary` text (see `tables/call-transcripts.md`) |
+| `call_review_id` | string, unique | Natural key. Joins to `[transcripts_lookup].[Call_Transcript].call_review_id` for the `summary` text (see [`tables/call-transcripts.md`](call-transcripts.md)) |
 | `opp_id` | string | FK → `Opportunity.opp_id` and → SFDC opp elsewhere. **See ID-format caveat below** |
 | `dif_load_date` | ISO-8601 timestamp string | ETL load timestamp (data-lake ingest), *not* the call date — do not use as call recency |
 | `review_page_url` | URL | Clari call page, e.g. `https://copilot.clari.com/call/<uuid>` — the human link to the recording/review |
@@ -111,7 +111,7 @@ LEFT  JOIN  [transcripts_lookup].[Account]     ta ON xo.account_id  = ta.account
 
 2. **The 779 hashed opps are also the blank-stage opps.** Exactly 779 rows have a blank `opp_stage` — the same population as the hashed IDs. So the anonymized opps carry no stage at all.
 
-3. **`opp_stage` / `stage_before_call` are unusable as stage.** Point-in-time (stage *at call/extract time*), frequently blank, and they mix two naming conventions in the same column — legacy `Stage 2 - In Discussion` / `Stage 5 - Closed Won` alongside current `2 - Qualification Status` / `1 - Discovery`. The authoritative outcome is `StageName` in `tables/opportunity.md`; this is exactly why `pull_call_summaries.py` deliberately refuses to pull `opp_stage`.
+3. **`opp_stage` / `stage_before_call` are unusable as stage.** Point-in-time (stage *at call/extract time*), frequently blank, and they mix two naming conventions in the same column — legacy `Stage 2 - In Discussion` / `Stage 5 - Closed Won` alongside current `2 - Qualification Status` / `1 - Discovery`. The authoritative outcome is `StageName` in [`tables/opportunity.md`](opportunity.md); this is exactly why `pull_call_summaries.py` deliberately refuses to pull `opp_stage`.
 
 4. **`account_name` is fake.** 100% synthetic (`'Account_' + account_id`). Never surface it as a customer name — resolve `account_id` against the SFDC account tables for the real name.
 
@@ -186,7 +186,7 @@ filter/clamp; **INFO** = a number worth knowing.
 ## Handoff
 
 - Validating / regression-testing the call-context query → `pipeline/validate_call_context.py` (this § Proofs)
-- Need the call **text** (`summary`) → `tables/call-transcripts.md` (`Call_Review` ⋈ `Call_Transcript`, the automated pull)
-- Need real stage / ARR / geo for these opps → filter to 18-char `opp_id`, then join out to `tables/opportunity.md` (and `tables/territory-mapping.md` for geo)
-- Building call-derived model features → those come from `summary` via `pipeline/extract_signals.py` → `tables/call-signals.md`; **nothing in these four dimension tables is a model feature** (esp. not `opp_stage`) — see `models/win-probability-design.md`
-- Refreshing / debugging the serverless connection → `pipeline/pull_call_summaries.py` and the connection note in `tables/call-transcripts.md`
+- Need the call **text** (`summary`) → [`tables/call-transcripts.md`](call-transcripts.md) (`Call_Review` ⋈ `Call_Transcript`, the automated pull)
+- Need real stage / ARR / geo for these opps → filter to 18-char `opp_id`, then join out to [`tables/opportunity.md`](opportunity.md) (and [`tables/territory-mapping.md`](territory-mapping.md) for geo)
+- Building call-derived model features → those come from `summary` via `pipeline/extract_signals.py` → [`tables/call-signals.md`](call-signals.md); **nothing in these four dimension tables is a model feature** (esp. not `opp_stage`) — see [`models/win-probability-design.md`](../models/win-probability-design.md)
+- Refreshing / debugging the serverless connection → `pipeline/pull_call_summaries.py` and the connection note in [`tables/call-transcripts.md`](call-transcripts.md)

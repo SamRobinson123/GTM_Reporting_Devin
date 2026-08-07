@@ -84,4 +84,4 @@ These three problems get *sharper* as the loop gets better, not easier:
 ## Handoff
 
 - This is a standalone reference — it has no dependencies inside this pack.
-- Applying a loop to this repo's pipeline (scheduled re-pull / re-score / data-quality triage) → start from `analysis/gtm-dashboard.md` (the runnable pipeline) and wrap its steps in an automation + state file following the shape above.
+- Applying a loop to this repo's pipeline (scheduled re-pull / re-score / data-quality triage) → start from [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md) (the runnable pipeline) and wrap its steps in an automation + state file following the shape above.

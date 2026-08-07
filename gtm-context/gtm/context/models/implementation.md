@@ -1,13 +1,13 @@
 # Win Probability Model — Implementation
 
 **When to load**: When writing or modifying model training/scoring code.  
-**Requires first**: `models/win-probability-design.md` — do not write code without reading the design file first.  
-**Also load**: `tables/call-signals.md` if adding or changing signal features.  
-**Used by**: `analysis/gtm-dashboard.md` — the pipeline calls `train.py` and `score.py` from this spec.
+**Requires first**: [`models/win-probability-design.md`](win-probability-design.md) — do not write code without reading the design file first.  
+**Also load**: [`tables/call-signals.md`](../tables/call-signals.md) if adding or changing signal features.  
+**Used by**: [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md) — the pipeline calls `train.py` and `score.py` from this spec.
 
-**Language**: Python, authored in a **Jupyter notebook** (`notebooks/win_probability.ipynb`) — one markdown cell per code block. The runnable, canonical cell-by-cell version lives in `analysis/gtm-dashboard.md`; the snippets below are the same logic shown as standalone reference.  
+**Language**: Python, authored in a **Jupyter notebook** (`notebooks/win_probability.ipynb`) — one markdown cell per code block. The runnable, canonical cell-by-cell version lives in [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md); the snippets below are the same logic shown as standalone reference.  
 **Key principle**: Simplest code, fewest lines. No unnecessary abstraction.  
-**Related**: `models/win-probability-design.md` (design decisions) · `tables/sku-nacv-fact.md` · `tables/opp-daily-snapshot.md`
+**Related**: [`models/win-probability-design.md`](win-probability-design.md) (design decisions) · [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) · [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md)
 
 ---
 
@@ -252,6 +252,6 @@ Use this to sense-check the model before deploying scores.
 
 ## Handoff
 
-- Integrating model output into the dashboard → load `analysis/gtm-dashboard.md`
-- Model is performing poorly → re-read `models/win-probability-design.md` before changing anything
+- Integrating model output into the dashboard → load [`analysis/gtm-dashboard.md`](../analysis/gtm-dashboard.md)
+- Model is performing poorly → re-read [`models/win-probability-design.md`](win-probability-design.md) before changing anything
 - Adding new features → load the relevant table file first to confirm column names

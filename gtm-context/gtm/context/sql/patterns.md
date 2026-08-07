@@ -1,10 +1,10 @@
 # SQL Query Patterns
 
-**When to load this file**: When you need a ready-to-run query template. Not required for writing new queries from scratch — use `sql/conventions.md` + the relevant table file instead.  
-**Requires first**: `sql/conventions.md` — all rules defined there apply to every pattern here.  
-**Also load**: `tables/territory-mapping.md` for any pattern that includes geo/region columns.
+**When to load this file**: When you need a ready-to-run query template. Not required for writing new queries from scratch — use [`sql/conventions.md`](conventions.md) + the relevant table file instead.  
+**Requires first**: [`sql/conventions.md`](conventions.md) — all rules defined there apply to every pattern here.  
+**Also load**: [`tables/territory-mapping.md`](../tables/territory-mapping.md) for any pattern that includes geo/region columns.
 
-Ready-to-run templates for common GTM queries. All patterns here already follow `sql/conventions.md` rules.
+Ready-to-run templates for common GTM queries. All patterns here already follow [`sql/conventions.md`](conventions.md) rules.
 
 ---
 

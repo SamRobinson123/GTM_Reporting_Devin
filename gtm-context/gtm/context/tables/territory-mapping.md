@@ -1,14 +1,14 @@
 # Territory Mapping — Map_Booking_Team_Static_live
 
 **When to load**: Any task that groups by Geo, Region, Territory, Product Family, FLM, or VP. Required by every query that joins `Map_Booking_Team_Static_live`.  
-**Requires first**: `sql/conventions.md`  
+**Requires first**: [`sql/conventions.md`](../sql/conventions.md)  
 **Used by**: Every table file in this context — this is a shared dependency.  
 **Never**: Derive geo from `Bookings_Team_static__c` with a CASE statement. Always join this table with `ActiveTeam = 'Active'`.
 
 **Source table**: `[sharepoint].[Map_Booking_Team_Static_live]`  
 **Join key**: `o.Bookings_Team_static__c = bts.Bookings_Team_Static`  
 **Active filter**: `WHERE bts.ActiveTeam = 'Active'` — always required  
-**Related**: `sql/conventions.md` (join rules) · `tables/opportunity.md` (join source) · `sql/patterns.md` (full query examples)
+**Related**: [`sql/conventions.md`](../sql/conventions.md) (join rules) · [`tables/opportunity.md`](opportunity.md) (join source) · [`sql/patterns.md`](../sql/patterns.md) (full query examples)
 
 Never derive Geo, Region, Territory, or Product Family from `Bookings_Team_static__c` using a CASE statement.
 Join to this table instead — it owns all of that hierarchy.

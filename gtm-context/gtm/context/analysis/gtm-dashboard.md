@@ -2,15 +2,15 @@
 
 **When to load**: Building the GTM intelligence dashboard or running the full pipeline. This is the integration layer — it ties all other files together.  
 **Requires ALL of**:
-- `sql/conventions.md` — SQL rules
-- `tables/sku-nacv-fact.md` — product pipeline features
-- `tables/opp-daily-snapshot.md` — snapshot + coverage + age features  
-- `tables/territory-mapping.md` — geo join
-- `tables/call-transcripts.md` — raw call summaries pull (serverless Synapse)
-- `tables/call-signals.md` — sentiment signals (derived from call-transcripts)
-- `models/win-probability-design.md` — model design
-- `models/implementation.md` — model code
-- `analysis/coverage-curve.md` — coverage mechanics  
+- [`sql/conventions.md`](../sql/conventions.md) — SQL rules
+- [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) — product pipeline features
+- [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md) — snapshot + coverage + age features  
+- [`tables/territory-mapping.md`](../tables/territory-mapping.md) — geo join
+- [`tables/call-transcripts.md`](../tables/call-transcripts.md) — raw call summaries pull (serverless Synapse)
+- [`tables/call-signals.md`](../tables/call-signals.md) — sentiment signals (derived from call-transcripts)
+- [`models/win-probability-design.md`](../models/win-probability-design.md) — model design
+- [`models/implementation.md`](../models/implementation.md) — model code
+- [`analysis/coverage-curve.md`](coverage-curve.md) — coverage mechanics  
 
 **This file contains**: Output schema · pipeline layout (pull script → model notebook → coverage script → pipe-create script → HTML dashboard) · the model notebook cells · Dashboard view specs · How the four layers connect.
 
@@ -20,7 +20,7 @@
 3. **Win probability** — logistic regression score per open opportunity
 4. **Call sentiment** — risk and win signals extracted from call transcripts
 
-**Read these first**: `analysis/coverage-curve.md` · `models/win-probability-design.md` · `models/implementation.md` · `tables/call-signals.md` · `tables/sku-nacv-fact.md` · `tables/opp-daily-snapshot.md`
+**Read these first**: [`analysis/coverage-curve.md`](coverage-curve.md) · [`models/win-probability-design.md`](../models/win-probability-design.md) · [`models/implementation.md`](../models/implementation.md) · [`tables/call-signals.md`](../tables/call-signals.md) · [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) · [`tables/opp-daily-snapshot.md`](../tables/opp-daily-snapshot.md)
 
 ---
 
@@ -30,7 +30,7 @@ Simplest code, fewest lines. The pipeline has six parts:
 1. **`pipeline/pull.py`** — pulls Synapse (dedicated pool) into cached parquets: `sku_nacv_fact` + snapshot + ages + bts (needs VPN).
 2. **`pipeline/pull_call_summaries.py`** — pulls Synapse's **serverless "Built-in" pool**
    (`AIDatabase.transcripts_lookup` — a separate endpoint from step 1, see
-   `tables/call-transcripts.md`) → `data/call_summaries.csv` (needs VPN).
+   [`tables/call-transcripts.md`](../tables/call-transcripts.md)) → `data/call_summaries.csv` (needs VPN).
 3. **`pipeline/extract_signals.py`** — keyword-matches `data/call_summaries.csv` into the
    per-opp binary signal CSV → `data/call_signals_features.csv` (offline, no VPN needed
    once step 2 has run).
@@ -67,7 +67,7 @@ One row per open opportunity **SKU** (product line) — this is the intended gra
 | `Segment` | sku_nacv_fact | Tier 1 / Tier 2 / Tier 3 |
 | `Product` | sku_nacv_fact (mapped) | Tosca / qTest / Testim / etc. |
 | `Product_NACV` | sku_nacv_fact | `NACV_USD − Uplift_USD` |
-| `Stage` | sku_nacv_fact (mapped) | Open / Closed Won / Closed / Other (bucket) — see `tables/sku-nacv-fact.md` |
+| `Stage` | sku_nacv_fact (mapped) | Open / Closed Won / Closed / Other (bucket) — see [`tables/sku-nacv-fact.md`](../tables/sku-nacv-fact.md) |
 | `Raw_Stage` | sku_nacv_fact | Actual stage name (`StageName`) |
 | `Stage_Age` | snapshot | Days in current stage |
 | `S1_Age` | snapshot | Days since stage 1 entry |
@@ -1614,7 +1614,7 @@ listed above and in the "Output schema" section.)
 ## Known constraints
 
 - Call signals are a CSV upload — no Synapse connection yet. When Synapse is connected, replace `pd.read_csv` in the notebook's scoring cells with a SQL pull and update the join accordingly (the training cells do not read signals — they are not model features)
-- `pull.py` and `pull_call_summaries.py` both require VPN (two different Synapse endpoints — dedicated pool and serverless "Built-in" pool, respectively; see `tables/call-transcripts.md`). All downstream steps (`extract_signals`, the notebook, `coverage`, `pipe_create`) work from cached files — no VPN needed after the initial pulls
+- `pull.py` and `pull_call_summaries.py` both require VPN (two different Synapse endpoints — dedicated pool and serverless "Built-in" pool, respectively; see [`tables/call-transcripts.md`](../tables/call-transcripts.md)). All downstream steps (`extract_signals`, the notebook, `coverage`, `pipe_create`) work from cached files — no VPN needed after the initial pulls
 - `SYNAPSE_CONN_STR` is read from a `.env` at the repo root via `python-dotenv`, loaded once in `config.py` (`load_dotenv(ROOT / '.env')`). Add `python-dotenv` to requirements and keep `.env` out of git (`.gitignore`) — never hard-code the connection string or commit credentials. `pull_call_summaries.py` derives its serverless connection string from the same `SYNAPSE_CONN_STR` (swaps in `-ondemand` host + `AIDatabase`) rather than needing a second secret
 - Signal coverage is 3,359 opps (recomputed from the live pull each run — will drift with call volume). Opps without call data get all signals = 0 after the left join fill — the agent/sentiment layer treats this as "no signal detected." The win-probability model does not use signals at all
 - One row per **SKU** in `gtm_intel.parquet` — this is intentional. Each product line is scored separately because products have distinct win rates and feature mixes, and each carries its own `Product_NACV`. Do **not** aggregate to a dominant product.

@@ -2,12 +2,12 @@
 
 **When to load**: You need to know when a note field (NextStep, SA_Next_Steps__c, Loss_Notes__c,
 etc.) was last changed, who changed it, or what it said before — e.g. judging whether a note is
-fresh evidence or stale. Not for opp-level current state → `tables/opportunity.md`.
+fresh evidence or stale. Not for opp-level current state → [`tables/opportunity.md`](opportunity.md).
 
 **Source table**: `[sfdc_trf].[opportunity_field_history_live]`
 **Primary key**: none — natural key is `(OpportunityId, Field, CreatedDate)`
 **Row grain**: one row per field-change event
-**Related**: `tables/opportunity.md` (the fields this tracks) · `models/implementation.md` (how the
+**Related**: [`tables/opportunity.md`](opportunity.md) (the fields this tracks) · [`models/implementation.md`](../models/implementation.md) (how the
 risk skill's shared candidate pull consumes this)
 
 ---
