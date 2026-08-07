@@ -54,13 +54,21 @@ def brief():
     """Everything downstream of the skill's judgment artifact: the single risk report, dashboard
     screenshots, and the self-contained weekly brief."""
     from render_risk_report import render_risk_report
+    from render_vault import emit_vault
     from capture_dashboard import capture_dashboard
     from weekly_brief import load_reports, render_weekly_brief
 
     try:
-        _step('Render risk report', render_risk_report)
+        rr_result = _step('Render risk report', render_risk_report)
     except FileNotFoundError:
         sys.exit('No risk judgments in output/data/risk/ — run the gtm-risk-report skill first.')
+
+    def _vault():
+        try:
+            return emit_vault(rr_result['view_model'], date=rr_result['date'])
+        except Exception as e:
+            print(f'Vault emit failed: {e}')
+    _step('Emit vault notes', _vault)
     reports = _step('Load risk report', load_reports)
     if not reports:
         sys.exit('No risk judgments in output/data/risk/ — run the gtm-risk-report skill first.')

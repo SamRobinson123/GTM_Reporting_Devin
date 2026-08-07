@@ -13,6 +13,7 @@ TARGET_MONTHLY_CSV = ROOT / 'Target_Monthly.csv'
 
 load_dotenv(ROOT / '.env')            # load Synapse creds from the .env at repo root
 SYNAPSE_CONN_STR = os.environ['SYNAPSE_CONN_STR']
+VAULT_ROOT = os.environ.get('GTM_VAULT_PATH')   # optional Obsidian vault; render_vault skips if unset
 
 QUARTER_STARTS = ['2026-07-01', '2026-10-01']   # oldest first; [0] MUST stay the in-flight
 # quarter — PRE_QUARTER_BUFFER_START and coverage.py's verified week-1 anchor logic both

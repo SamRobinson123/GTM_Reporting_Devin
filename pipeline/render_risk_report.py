@@ -230,7 +230,8 @@ def render_risk_report(judgments=None, candidates=None, timepoints=None, *,
     latest.write_text(html_out, encoding='utf-8')
     archive.write_text(html_out, encoding='utf-8')
 
-    return {'latest': latest, 'archive': archive, 'date': date, 'warnings': view_model['warnings']}
+    return {'latest': latest, 'archive': archive, 'date': date, 'warnings': view_model['warnings'],
+            'view_model': view_model}
 
 
 def main():
