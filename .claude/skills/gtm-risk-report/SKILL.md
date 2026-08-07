@@ -326,13 +326,15 @@ Joins the judgments onto the candidates and the Regional Pipe Balance data
 the Tricentis logo, CSS, JS) into one file, and writes
 `output/reports/risk/latest/risk_report.html` plus a dated archive copy. Refuses to render (raises)
 if validation fails — fix the judgments file, don't bypass it. No PDF, no Slack delivery, no
-separate per-report pages.
+separate per-report pages. If `GTM_VAULT_PATH` is set (see `pipeline/render_vault.py`), the same
+render step also emits/updates an Obsidian vault note per flagged deal — skipped silently if unset.
 
 ### 7. Report back
 
 Give the file path, the headline (`<N> deals flagged, $<total NACV>`), the per-badge counts
 (loss/slip/competitive), the multi-risk deal count, data freshness, and any validation warnings.
-It reads as something a leader opens directly — the skill does not send mail or Slack.
+It reads as something a leader opens directly — the skill does not send mail or Slack. If a vault
+path was configured, mention the vault root written to as well.
 
 ## Notes & gotchas
 

@@ -10,6 +10,7 @@ A go-to-market pipeline that includes SQL pulls using Synapse, a logistic regres
 ## Conventions
 - Read `gtm-context/gtm/context/README.md` first — it's the source of truth for all SQL/data contracts.
 - `SYNAPSE_CONN_STR` comes from `.env` (loaded via python-dotenv in `config.py`). Never hard-code it or commit `.env`.
+- `GTM_VAULT_PATH` (optional, `.env`) points at an Obsidian vault; when set, `pipeline/render_vault.py` emits one note per flagged risk deal. Unset or missing path → skipped silently, no pipeline dependency on it.
 - For autonomous loops, see `gtm-context/gtm/context/loops/loop-engineering.md`.
 - when responding in the terminal keep responses 3-5 sentences
 - If you dont know the answer to something say so and as for clarification
