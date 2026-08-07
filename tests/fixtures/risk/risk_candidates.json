@@ -1,30 +1,89 @@
 {
-  "meta": {"candidates_total": 2, "quarter": "Q3 FY26", "data": "freshly pulled"},
+  "meta": {
+    "candidates_total": 2,
+    "quarter": "Q3 FY26",
+    "data": "freshly pulled"
+  },
   "candidates": [
     {
-      "opportunity_id": "OID1", "account_name": "Meridian Health Systems", "geo": "AMS",
-      "nacv": 410000.0, "account_executive": "J. Alvarez", "stage": "Proposal / Negotiation",
-      "stage_age_days": 34, "deal_type": "New business", "segment": "Enterprise",
-      "close_date": "2026-09-26", "n_calls": 2, "triaged": true,
+      "opportunity_id": "OID1",
+      "account_name": "Meridian Health Systems",
+      "geo": "AMS",
+      "nacv": 410000.0,
+      "account_executive": "J. Alvarez",
+      "stage": "Proposal / Negotiation",
+      "stage_age_days": 34,
+      "deal_type": "New business",
+      "segment": "Enterprise",
+      "close_date": "2026-09-26",
+      "n_calls": 2,
+      "triaged": true,
       "calls": [
-        {"call_time": "2026-07-29 14:02:00", "clari_url": "https://clari.example/1",
-         "summary": "We've gone back and forth on this for a month, but I want to be straight with you -- the team ran the bake-off last week and we've selected Katalon for the enterprise rollout. It came down to their existing footprint with our DevOps group."},
-        {"call_time": "2026-07-14 10:30:00", "clari_url": "https://clari.example/2",
-         "summary": "Just so you have the full picture, we are comparing you against Worksoft on the automation side."}
+        {
+          "call_time": "2026-07-29 14:02:00",
+          "clari_url": "https://clari.example/1",
+          "summary": "We've gone back and forth on this for a month, but I want to be straight with you -- the team ran the bake-off last week and we've selected Katalon for the enterprise rollout. It came down to their existing footprint with our DevOps group."
+        },
+        {
+          "call_time": "2026-07-14 10:30:00",
+          "clari_url": "https://clari.example/2",
+          "summary": "Just so you have the full picture, we are comparing you against Worksoft on the automation side."
+        }
       ],
-      "opp_notes": {"loss_notes": "Confirmed verbally they signed intent to proceed with Katalon.",
-                     "technical_win_loss_comments": null, "next_steps_log": []}
+      "opp_notes": {
+        "loss_notes": "Confirmed verbally they signed intent to proceed with Katalon.",
+        "technical_win_loss_comments": null,
+        "next_steps_log": [],
+        "next_step_history": [],
+        "sa_next_steps_history": [],
+        "manager_notes_history": [],
+        "ae_notes_history": [],
+        "competitive_environment_notes_history": [],
+        "description_history": [],
+        "loss_notes_history": [
+          {
+            "date": "2026-07-30",
+            "changed_by": "005USER1",
+            "old_value": null,
+            "new_value": "Confirmed verbally they signed intent to proceed with Katalon."
+          }
+        ],
+        "technical_win_loss_comments_history": []
+      }
     },
     {
-      "opportunity_id": "OID2", "account_name": "Kestrel Analytics", "geo": "AMS",
-      "nacv": 255000.0, "account_executive": "D. Chen", "stage": "Discovery",
-      "stage_age_days": 10, "deal_type": "New business", "segment": "Mid-market",
-      "close_date": "2026-09-10", "n_calls": 1, "triaged": false,
+      "opportunity_id": "OID2",
+      "account_name": "Kestrel Analytics",
+      "geo": "AMS",
+      "nacv": 255000.0,
+      "account_executive": "D. Chen",
+      "stage": "Discovery",
+      "stage_age_days": 10,
+      "deal_type": "New business",
+      "segment": "Mid-market",
+      "close_date": "2026-09-10",
+      "n_calls": 1,
+      "triaged": false,
       "calls": [
-        {"call_time": "2026-07-20 09:00:00", "clari_url": "https://clari.example/3",
-         "summary": "Good call, customer is excited about the rollout timeline."}
+        {
+          "call_time": "2026-07-20 09:00:00",
+          "clari_url": "https://clari.example/3",
+          "summary": "Good call, customer is excited about the rollout timeline."
+        }
       ],
-      "opp_notes": {"loss_notes": null, "technical_win_loss_comments": null, "next_steps_log": []}
+      "opp_notes": {
+        "loss_notes": null,
+        "technical_win_loss_comments": null,
+        "next_steps_log": [],
+        "next_step_history": [],
+        "sa_next_steps_history": [],
+        "manager_notes_history": [],
+        "ae_notes_history": [],
+        "competitive_environment_notes_history": [],
+        "description_history": [],
+        "loss_notes_history": [],
+        "technical_win_loss_comments_history": []
+      }
     }
   ]
 }

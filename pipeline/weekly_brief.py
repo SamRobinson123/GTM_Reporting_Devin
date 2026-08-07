@@ -8,14 +8,13 @@ regex-scraping markdown -- there is no markdown anymore, gtm-risk-report writes 
 single HTML report. The brief links that report rather than re-embedding its interactive drawer
 (a nested <iframe srcdoc> is fragile in mail clients).
 
-Reuses render_dashboard's stylesheet -- this module only adds the wrapper (cover figures,
-dashboard section, risk section) around that same look."""
+_CSS is the shared Risk Brief stylesheet (formerly render_dashboard's); this module adds the
+wrapper (cover figures, dashboard section, risk section) around that same look."""
 import datetime as dt
 from pathlib import Path
 
 from config import OUTPUT
 from capture_dashboard import PAGE_TITLES, data_uri
-from render_dashboard import _CSS
 from render_risk_report import load_judgments, load_candidates, build_view_model
 
 _SEV_LABEL = {'strong': 'Strong', 'moderate': 'Moderate', 'weak': 'Weak'}
@@ -25,6 +24,107 @@ _BADGE_LABEL = {'loss': 'Loss', 'slip': 'Slip', 'competitive': 'Competitive'}
 
 def _fmt_usd(n):
     return f"${round(n or 0):,}"
+
+_CSS = """
+:root{
+  --ink:#1C1A17; --paper:#FAF8F4; --surface:#FFFFFF; --rule:#E3DDD0;
+  --strong:#B23A2E; --moderate:#A6791F; --weak:#6B7280; --neutral:#8B8578; --link:#23405C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+     font:16px/1.6 "IBM Plex Sans",-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",Consolas,monospace}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible,details:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  a,.tab,.ledger-row,summary{transition:color .15s ease,border-color .15s ease,background-color .15s ease}
+}
+
+.masthead{max-width:900px;margin:0 auto;padding:1.75em 1.5em 0}
+.eyebrow{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+         font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--weak)}
+.wordmark{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;
+          font-size:clamp(2.1em,5vw,3em);margin:.15em 0 .5em;letter-spacing:-.01em}
+.tabs{display:flex;gap:1.75em;border-bottom:1px solid var(--rule);padding-bottom:0}
+.tab{font-family:"IBM Plex Mono",monospace;font-size:.78em;letter-spacing:.06em;text-transform:uppercase;
+     text-decoration:none;color:var(--ink);padding-bottom:.85em;border-bottom:2px solid transparent}
+.tab:hover{color:var(--link)}
+.tab--active{color:var(--link);border-bottom-color:var(--link)}
+
+main{max-width:900px;margin:0 auto;padding:2em 1.5em 4em}
+
+/* Index ledger */
+.ledger-row{display:flex;align-items:center;gap:1.5em;text-decoration:none;color:var(--ink);
+            padding:1.6em 1.75em;background:var(--surface);border:1px solid var(--rule);
+            border-left:6px solid var(--rule);margin-bottom:1em}
+.ledger-row:hover{border-left-color:var(--link)}
+.ledger-row--strong{border-left-color:var(--strong)}
+.ledger-row--moderate{border-left-color:var(--moderate)}
+.ledger-row--weak{border-left-color:var(--weak)}
+.ledger-main{flex:1;min-width:0}
+.ledger-label{font-family:"IBM Plex Mono",monospace;font-size:.75em;letter-spacing:.08em;
+              text-transform:uppercase;color:var(--weak);margin:0 0 .3em}
+.ledger-figure{font-family:"Fraunces",Georgia,serif;font-size:2em;font-weight:500;margin:0;line-height:1.1}
+.ledger-figure .count{font-family:"IBM Plex Mono",monospace;font-size:.4em;font-weight:400;
+                       color:var(--weak);margin-left:.5em;letter-spacing:0}
+.ledger-caption{font-size:.85em;color:var(--weak);margin:.4em 0 0}
+.ledger-arrow{font-size:1.6em;color:var(--rule);flex-shrink:0}
+.ledger-row:hover .ledger-arrow{color:var(--link)}
+
+/* Overview: top-risk list */
+.top-risk{margin-top:2.5em}
+.top-risk-head{font-family:"IBM Plex Mono",monospace;font-size:.8em;letter-spacing:.08em;
+               text-transform:uppercase;color:var(--weak);border-bottom:1px solid var(--rule);
+               padding-bottom:.6em;margin-bottom:0}
+.risk-row{display:flex;align-items:center;gap:1em;text-decoration:none;color:var(--ink);
+          padding:.85em 0;border-bottom:1px solid var(--rule)}
+.risk-row:hover .risk-account{color:var(--link)}
+.risk-rank{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
+.risk-sev{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--neutral)}
+.risk-sev--strong{background:var(--strong)} .risk-sev--moderate{background:var(--moderate)}
+.risk-sev--weak{background:var(--weak)}
+.risk-account{flex:1;min-width:0;font-family:"Fraunces",Georgia,serif;font-size:1.05em}
+.risk-report{font-family:"IBM Plex Mono",monospace;font-size:.72em;letter-spacing:.05em;
+             text-transform:uppercase;color:var(--weak);flex-shrink:0}
+.risk-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0;min-width:5.5em;text-align:right}
+
+/* Report pages */
+.lead{font-size:1.05em;color:#3a372f;max-width:62ch}
+.geo{margin-top:2.5em}
+.geo-head{font-family:"IBM Plex Mono",monospace;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;
+          color:var(--weak);border-bottom:1px solid var(--rule);padding-bottom:.6em;margin-bottom:0}
+.empty-geo{font-style:italic;color:var(--weak);font-size:.92em;padding:.9em 0;margin:0}
+
+.card{border-bottom:1px solid var(--rule);border-left:5px solid var(--neutral)}
+.card--strong{border-left-color:var(--strong)}
+.card--moderate{border-left-color:var(--moderate)}
+.card--weak{border-left-color:var(--weak)}
+.card summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:1em;
+              padding:1.1em 1em 1.1em 1.2em}
+.card summary::-webkit-details-marker{display:none}
+.card summary::before{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--weak);width:1em}
+.card[open] summary::before{content:"–"}
+.card summary:hover{background:rgba(35,64,92,.04)}
+.card-num{font-family:"IBM Plex Mono",monospace;color:var(--weak);font-size:.85em;width:1.6em;flex-shrink:0}
+.card-name{font-family:"Fraunces",Georgia,serif;font-size:1.15em;flex:1;min-width:0}
+.card-oid{display:block;font-size:.68em;color:var(--weak);letter-spacing:.02em;margin-top:.15em}
+.card-amount{font-family:"IBM Plex Mono",monospace;font-weight:600;flex-shrink:0}
+.card-body{padding:0 1.2em 1.4em 3.8em;font-size:.95em}
+.card-body p{margin:.5em 0}
+.card-body ul,.card-body ol{margin:.4em 0;padding-left:1.2em}
+.card-body blockquote{border-left:3px solid var(--rule);margin:.6em 0;padding:.1em 1em;color:#4a4638}
+.card-body code{font-family:"IBM Plex Mono",monospace;background:#f0ede4;padding:1px 4px;font-size:.9em}
+.card-body table{border-collapse:collapse;margin:.6em 0;font-size:.92em}
+.card-body th,.card-body td{border:1px solid var(--rule);padding:4px 10px;text-align:left}
+.cross-link{font-size:.82em;color:var(--weak);margin:.2em 0 .8em}
+
+@media (max-width:600px){
+  .wordmark{font-size:1.7em}
+  .ledger-row{padding:1.2em 1.1em;gap:1em}
+  .ledger-figure{font-size:1.5em}
+  .card-body{padding-left:1.2em}
+}
+"""
 
 _EXTRA_CSS = """
 .brief-section{margin-top:3.5em}

@@ -37,7 +37,6 @@ information, not double-count them as separate evidence.
 | `opp_notes` key | SFDC `Field` value |
 |---|---|
 | `next_step` | `NextStep` |
-| `next_steps_history` | `Next_Steps_History__c` |
 | `sa_next_steps` | `SA_Next_Steps__c` |
 | `manager_notes` | `Manager_Notes__c` |
 | `ae_notes` | `Account_Executive_notes__c` |
@@ -45,3 +44,7 @@ information, not double-count them as separate evidence.
 | `description` | `Description` |
 | `loss_notes` | `Loss_Notes__c` |
 | `technical_win_loss_comments` | `Technical_Win_Loss_Comments__c` |
+
+`Next_Steps_History__c` is deliberately not pulled: it's an append-only log already parsed
+(with dates) into `opp_notes.next_steps_log`, so its old/new full-blob lineage would only
+duplicate that at ~2x token cost per revision.

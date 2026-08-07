@@ -36,10 +36,11 @@ NOTE_FIELDS = [
 ]
 
 # Maps the SFDC field-history Field value -> the opp_notes key it corresponds to. NextStep has
-# no __c suffix; the 8 custom fields do. See gtm-context/gtm/context/tables/opportunity-field-history.md.
+# no __c suffix; the custom fields do. Next_Steps_History__c is deliberately absent: it's an
+# append-only log already parsed (with dates) into next_steps_log, so its old/new full-blob
+# lineage would only duplicate that. See gtm-context/gtm/context/tables/opportunity-field-history.md.
 HISTORY_FIELD_MAP = {
     'NextStep': 'next_step',
-    'Next_Steps_History__c': 'next_steps_history',
     'SA_Next_Steps__c': 'sa_next_steps',
     'Manager_Notes__c': 'manager_notes',
     'Account_Executive_notes__c': 'ae_notes',

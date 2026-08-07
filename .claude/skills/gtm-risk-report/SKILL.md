@@ -16,8 +16,8 @@ description: >-
   competitive-threat, displacement, or forecast-vs-reality risk by geo/region — even if they
   don't say "report," "slip," "loss," or "competitor." One deal can carry more than one badge; a
   leader gets one row per deal with every risk and its evidence in one place, not three documents
-  to cross-reference by hand. (Distinct from gtm-at-risk-report, which flags generic keyword risk
-  signals regardless of the specific bar met here.)
+  to cross-reference by hand. (Generic keyword risk signals that don't meet one of the three
+  specific bars below are out of scope for this report.)
 ---
 
 # GTM risk report (slip · loss · competitive)
@@ -122,7 +122,7 @@ rather than the purchase, or a seller's pitch rather than the customer's stance.
 **Two rules shared across all three rubrics:**
 - **Customer's intent/stance, not ours.** "We'll follow up next quarter" from the AE is a next
   step, not a customer slip. "I'm worried we'll lose this" without a customer-sourced reason is
-  `gtm-at-risk-report` territory, not this report. Look for who is talking.
+  a generic risk vibe, not a flag for this report. Look for who is talking.
 - **Most-recent evidence governs.** Read `calls[0]` first, then scan the rest to confirm a
   **newer** call or note hasn't retracted or resolved the signal. If the newest evidence walks it
   back, don't flag it, whatever older evidence said. If nothing newer contradicts an older
